@@ -81,6 +81,29 @@ describe('lookup order: downloaded areas, routing cache, network', () => {
 		expect(reads).toEqual([]);
 	});
 
+	it('when the downloaded areas cannot be read, the area store is still consulted', async () => {
+		const f = fakes({ online: false });
+		f.area.set(key('terrain', 14, 2, 2), new Blob([new Uint8Array([1, 2, 3, 4])]));
+		f.deps.insideDownloadedArea = () => Promise.reject(new Error('db unavailable'));
+		const fetchers = createTileFetchers(f.deps);
+
+		expect((await fetchers.fetchTileCacheFirst('terrain', 14, 2, 2))!.byteLength).toBe(4);
+		expect((await fetchers.fetchRoutingTile('terrain', 14, 2, 2))!.byteLength).toBe(4);
+		expect(await fetchers.prefetchTile('terrain', 14, 2, 2, PRIORITY.gpsRing)).toBe(false);
+		expect(f.calls).toEqual([]);
+	});
+
+	it('when the downloaded areas cannot be read, browsed tiles are not written through', async () => {
+		const f = fakes();
+		f.deps.insideDownloadedArea = () => Promise.reject(new Error('db unavailable'));
+		const fetchers = createTileFetchers(f.deps);
+
+		const net = fetchers.fetchTileCacheFirst('protomaps', 15, 6, 6);
+		await vi.runAllTimersAsync();
+		expect((await net)!.byteLength).toBe(16);
+		expect(f.area.size).toBe(0);
+	});
+
 	it('the routing cache answers before the network, also for map browsing', async () => {
 		const f = fakes();
 		f.cache.set(key('protomaps', 15, 2, 2), bytes(42));
