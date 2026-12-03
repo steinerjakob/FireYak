@@ -1,5 +1,5 @@
 import { ElevationPoint } from '@/helper/elevationData';
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import markerPump from '@/assets/markers/markerpump.png';
 import { usePumpCalculationStore } from '@/store/pumpCalculationSettings';
 

@@ -248,7 +248,8 @@
 			"undergroundHydrant": "Underground Hydrant",
 			"wallHydrant": "Wall Hydrant"
 		},
-		"resetView": "Reset view"
+		"resetView": "Reset view",
+		"unsupported": "The map can't be shown on this device: its graphics don't support WebGL 2."
 	},
 	"addressSearch": {
 		"placeholder": "Search address...",

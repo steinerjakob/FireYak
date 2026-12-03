@@ -157,7 +157,7 @@ import {
 	IonTitle,
 	IonToolbar
 } from '@ionic/vue';
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { layers as protomapsLayers } from '@protomaps/basemaps';
 import { outdoorsFlavor } from '@/map/outdoorsFlavor';

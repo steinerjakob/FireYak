@@ -1,4 +1,5 @@
-import maplibregl, { type RequestParameters, type GetResourceResponse } from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
+import type { RequestParameters, GetResourceResponse } from 'maplibre-gl';
 import { tileStore } from '@/offline/tileStore';
 import { tileToBounds } from '@/offline/tileMath';
 import { readAllOfflineAreas, type OfflineArea } from '@/mapHandler/databaseHandler';

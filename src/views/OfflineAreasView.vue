@@ -192,7 +192,7 @@ import {
 } from 'ionicons/icons';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { layers as protomapsLayers, namedFlavor } from '@protomaps/basemaps';
 import { Capacitor } from '@capacitor/core';

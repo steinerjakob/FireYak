@@ -135,7 +135,7 @@
 	</div>
 </template>
 <script lang="ts" setup>
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { layers as protomapsLayers } from '@protomaps/basemaps';
 import selectedMarkerIconUrl from '../assets/markers/selectedmarker.png';
@@ -2039,26 +2039,37 @@ async function initMap() {
 	const savedView = restoreMapView();
 	applyMapLayerSelection(mapLayer.value);
 
-	rootMap = new maplibregl.Map({
-		container: MAP_ELEMENT_ID,
-		style: getProtomapsStyle(),
-		center: savedView?.center || FALLBACK_CENTER,
-		zoom: savedView?.zoom ?? FALLBACK_ZOOM,
-		maxZoom: 19,
-		dragRotate: true,
-		touchZoomRotate: true,
-		pitchWithRotate: true,
-		pitch: 0,
-		maxPitch: 75,
-		// Mapterhorn elevation feeds hose routing and the pump calculation even
-		// when the 3D terrain/hillshade layers (and their source) are off, so it
-		// is always credited. MapLibre drops the duplicate when the terrain
-		// source adds the same string.
-		attributionControl: {
-			compact: true,
-			customAttribution: [MAPLIBRE_ATTRIBUTION, MAPTERHORN_ATTRIBUTION]
-		}
-	});
+	try {
+		rootMap = new maplibregl.Map({
+			container: MAP_ELEMENT_ID,
+			style: getProtomapsStyle(),
+			center: savedView?.center || FALLBACK_CENTER,
+			zoom: savedView?.zoom ?? FALLBACK_ZOOM,
+			maxZoom: 19,
+			dragRotate: true,
+			touchZoomRotate: true,
+			pitchWithRotate: true,
+			pitch: 0,
+			maxPitch: 75,
+			// Mapterhorn elevation feeds hose routing and the pump calculation even
+			// when the 3D terrain/hillshade layers (and their source) are off, so it
+			// is always credited. MapLibre drops the duplicate when the terrain
+			// source adds the same string.
+			attributionControl: {
+				compact: true,
+				customAttribution: [MAPLIBRE_ATTRIBUTION, MAPTERHORN_ATTRIBUTION]
+			}
+		});
+	} catch (error) {
+		// MapLibre 6 needs WebGL2 and throws when the device (or a GPU the
+		// browser blocks) can't provide it. Keep the rest of the screen working
+		// and say why the map is missing.
+		console.error('Map could not be created:', error);
+		void toastController
+			.create({ message: t('map.unsupported'), duration: 10000 })
+			.then((toast) => toast.present());
+		return;
+	}
 
 	// Set the marker layers up as soon as the style is parsed, not on `load`:
 	// `load` only fires once every basemap, terrain and satellite tile of the
