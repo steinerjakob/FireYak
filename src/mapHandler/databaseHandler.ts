@@ -795,10 +795,15 @@ export async function clearDeletedMapNode(ref: OsmRef) {
 // Offline area CRUD (§1.1)
 // ---------------------------------------------------------------------------
 
+/** Returns all stored offline areas; rejects when they cannot be read. */
+export async function readAllOfflineAreas(): Promise<OfflineArea[]> {
+	return (await (await dbPromise).getAll(offlineAreasStoreName)) as OfflineArea[];
+}
+
 /** Returns all stored offline areas (empty array on error). */
 export async function getAllOfflineAreas(): Promise<OfflineArea[]> {
 	try {
-		return (await (await dbPromise).getAll(offlineAreasStoreName)) as OfflineArea[];
+		return await readAllOfflineAreas();
 	} catch (e) {
 		console.error('Error reading offline areas:', e);
 		return [];

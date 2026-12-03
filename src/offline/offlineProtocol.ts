@@ -1,7 +1,7 @@
 import maplibregl, { type RequestParameters, type GetResourceResponse } from 'maplibre-gl';
 import { tileStore } from '@/offline/tileStore';
 import { tileToBounds } from '@/offline/tileMath';
-import { getAllOfflineAreas, type OfflineArea } from '@/mapHandler/databaseHandler';
+import { readAllOfflineAreas, type OfflineArea } from '@/mapHandler/databaseHandler';
 import { GeoBounds } from '@/types/geo';
 import { routingCache } from '@/offline/routingCache';
 import { createTileFetchers } from '@/offline/tileFetchers';
@@ -50,11 +50,16 @@ export function invalidateDownloadedAreasCache(): void {
 	boundsGeneration++;
 }
 
+/**
+ * The downloaded areas' bounds. Rejects when the areas cannot be read; a
+ * failed read is not cached (an empty list would claim "no areas" and turn
+ * off the area-store lookups), so the next tile tries again.
+ */
 async function downloadedAreaBounds(): Promise<GeoBounds[]> {
 	if (cachedBounds && Date.now() - cachedAt < AREAS_TTL_MS) return cachedBounds;
 	if (pendingBounds) return pendingBounds;
 	const generation = boundsGeneration;
-	const read = getAllOfflineAreas()
+	const read = readAllOfflineAreas()
 		.then((areas: OfflineArea[]) => {
 			const bounds = areas.map((a) => a.bounds);
 			if (generation === boundsGeneration) {
@@ -74,7 +79,10 @@ function boundsIntersect(a: GeoBounds, b: GeoBounds): boolean {
 	return a.west <= b.east && a.east >= b.west && a.south <= b.north && a.north >= b.south;
 }
 
-/** True when the tile's footprint overlaps any downloaded area (write-through gate). */
+/**
+ * True when the tile's footprint overlaps any downloaded area (write-through
+ * gate); rejects when the areas cannot be read.
+ */
 async function isInsideDownloadedArea(z: number, x: number, y: number): Promise<boolean> {
 	const bounds = await downloadedAreaBounds();
 	if (bounds.length === 0) return false;
@@ -179,7 +187,7 @@ export function registerOfflineProtocol(): void {
 	// Every tile lookup consults the downloaded areas and the routing cache's
 	// in-memory index. Load both now, at app start, so the first tiles of the
 	// map don't each wait for those database reads.
-	void downloadedAreaBounds();
+	downloadedAreaBounds().catch((e) => console.error('Error reading offline areas:', e));
 	void routingCache.whenReady();
 
 	maplibregl.addProtocol(
