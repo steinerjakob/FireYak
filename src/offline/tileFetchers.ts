@@ -46,7 +46,11 @@ export interface TileFetchDeps {
 		y: number,
 		signal?: AbortSignal
 	): Promise<ArrayBuffer>;
-	/** Write-through gate of map browsing. */
+	/**
+	 * Whether the tile's footprint overlaps a downloaded area: the write-through
+	 * gate of map browsing, and the gate of every area-store lookup (the store
+	 * holds no tile outside an area). Must be cheap — it runs on every tile.
+	 */
 	insideDownloadedArea(z: number, x: number, y: number): Promise<boolean>;
 	isOnline(): boolean;
 	/** A routing or prefetch tile landed in the routing cache. */
@@ -86,7 +90,13 @@ export function createTileFetchers(deps: TileFetchDeps): TileFetchers {
 		x: number,
 		y: number
 	): Promise<ArrayBuffer | null> {
-		const area = await deps.areaStore.get(source, z, x, y);
+		// The area store only holds tiles of downloaded areas (bulk download and
+		// write-through are both gated on it), so a tile outside every area can
+		// skip that database read. The gate is answered from memory; the read it
+		// saves held every first-view tile of a startup back by ~100 ms.
+		const area = (await deps.insideDownloadedArea(z, x, y))
+			? await deps.areaStore.get(source, z, x, y)
+			: null;
 		if (area) return area.arrayBuffer();
 		return deps.routingCache.get(source, z, x, y);
 	}
@@ -155,7 +165,8 @@ export function createTileFetchers(deps: TileFetchDeps): TileFetchers {
 					() => false
 				);
 			}
-			if (await deps.areaStore.has(source, z, x, y)) return false;
+			if ((await deps.insideDownloadedArea(z, x, y)) && (await deps.areaStore.has(source, z, x, y)))
+				return false;
 			if (!deps.isOnline()) return false;
 			return fetchToCache(source, z, x, y, priority).then(
 				(bytes) => bytes !== null,

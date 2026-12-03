@@ -1528,19 +1528,44 @@ function recomputeAfterLateData(): void {
 }
 const stopRoutingDataWatch = onRoutingDataArrived(recomputeAfterLateData);
 
-async function loadMarkerImages(map: maplibregl.Map) {
-	const entries = Object.entries(markerIconUrls);
-	for (const [name, url] of entries) {
-		if (map.hasImage(name)) continue;
-		try {
-			const response = await map.loadImage(url);
-			if (!map.hasImage(name)) {
-				map.addImage(name, response.data);
+/**
+ * The decoded marker icons, shared by every style (re)load. Decoded by the
+ * browser directly, in parallel, rather than through `map.loadImage`: that
+ * queue is shared with the raster and DEM tiles of the first view, so the
+ * icons — and with them the first marker render — waited behind the tiles.
+ * Started in {@link initMap} before the map is built, so the decode overlaps
+ * the style and tile loading.
+ */
+let markerIconsPromise: Promise<Array<[string, HTMLImageElement] | null>> | null = null;
+
+function decodeMarkerIcons(): Promise<Array<[string, HTMLImageElement] | null>> {
+	markerIconsPromise ??= Promise.all(
+		Object.entries(markerIconUrls).map(async ([name, url]) => {
+			try {
+				const image = new Image();
+				image.src = url;
+				await image.decode();
+				return [name, image] as [string, HTMLImageElement];
+			} catch (e) {
+				console.warn(`Failed to load marker image "${name}":`, e);
+				return null;
 			}
-		} catch (e) {
-			// Image may have been added by a concurrent style reload
-			console.warn(`Failed to load marker image "${name}":`, e);
-		}
+		})
+	).then((icons) => {
+		// Let the next style load retry an icon that failed (e.g. offline
+		// before the service worker cached it).
+		if (icons.includes(null)) markerIconsPromise = null;
+		return icons;
+	});
+	return markerIconsPromise;
+}
+
+async function loadMarkerImages(map: maplibregl.Map) {
+	for (const icon of await decodeMarkerIcons()) {
+		if (!icon) continue;
+		const [name, image] = icon;
+		// Image may have been added by a concurrent style reload
+		if (!map.hasImage(name)) map.addImage(name, image);
 	}
 	// Status badges (issue #118) are drawn on a canvas, not loaded from a file.
 	for (const [status, name] of Object.entries(STATUS_BADGE_IMAGE)) {
@@ -2010,6 +2035,7 @@ async function initMap() {
 
 	mapReady = false;
 
+	void decodeMarkerIcons();
 	const savedView = restoreMapView();
 	applyMapLayerSelection(mapLayer.value);
 
@@ -2034,10 +2060,13 @@ async function initMap() {
 		}
 	});
 
-	// Important: force MapLibre to recalc size after layout is ready
-	await ensureMapSize();
-
-	rootMap.on('load', async () => {
+	// Set the marker layers up as soon as the style is parsed, not on `load`:
+	// `load` only fires once every basemap, terrain and satellite tile of the
+	// first view has arrived, and the markers (served from the local cache)
+	// would otherwise wait for the slowest of them. Registered before the first
+	// `await` below, because the style can finish loading during that frame.
+	// `once`, because a later `setStyle` re-adds the layers in `reloadMapStyle`.
+	rootMap.once('style.load', async () => {
 		if (!rootMap) return;
 		mapReady = true;
 
@@ -2077,6 +2106,9 @@ async function initMap() {
 		const recenterOnFreshInstall = !savedView && !hasExternalLocation && !route.params.markerId;
 		activateLocationOnStartup(recenterOnFreshInstall);
 	});
+
+	// Important: force MapLibre to recalc size after layout is ready
+	await ensureMapSize();
 }
 
 function watchExternalLocationQuery() {
@@ -2186,9 +2218,9 @@ onMounted(async () => {
 		() => mapLayer.value,
 		() => {
 			syncMapStyleWithPreferences();
-			// If map isn't ready yet, queue the style sync for after load
+			// If map isn't ready yet, queue the style sync for once the style has loaded
 			if (rootMap && !mapReady) {
-				rootMap.once('load', () => {
+				rootMap.once('style.load', () => {
 					syncMapStyleWithPreferences();
 				});
 			}

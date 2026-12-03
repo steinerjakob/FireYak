@@ -38,19 +38,36 @@ const ASSET_URL_RE = /^offline:\/\/assets\/(.+)$/;
 const AREAS_TTL_MS = 15_000;
 let cachedBounds: GeoBounds[] | null = null;
 let cachedAt = 0;
+/** The read in flight, shared so a burst of tile requests reads only once. */
+let pendingBounds: Promise<GeoBounds[]> | null = null;
+/** Bumped on invalidation, so a read that started before it isn't cached. */
+let boundsGeneration = 0;
 
 /** Drops the in-memory downloaded-areas cache (called when areas change). */
 export function invalidateDownloadedAreasCache(): void {
 	cachedBounds = null;
+	pendingBounds = null;
+	boundsGeneration++;
 }
 
 async function downloadedAreaBounds(): Promise<GeoBounds[]> {
-	const now = Date.now();
-	if (cachedBounds && now - cachedAt < AREAS_TTL_MS) return cachedBounds;
-	const areas: OfflineArea[] = await getAllOfflineAreas();
-	cachedBounds = areas.map((a) => a.bounds);
-	cachedAt = now;
-	return cachedBounds;
+	if (cachedBounds && Date.now() - cachedAt < AREAS_TTL_MS) return cachedBounds;
+	if (pendingBounds) return pendingBounds;
+	const generation = boundsGeneration;
+	const read = getAllOfflineAreas()
+		.then((areas: OfflineArea[]) => {
+			const bounds = areas.map((a) => a.bounds);
+			if (generation === boundsGeneration) {
+				cachedBounds = bounds;
+				cachedAt = Date.now();
+			}
+			return bounds;
+		})
+		.finally(() => {
+			if (pendingBounds === read) pendingBounds = null;
+		});
+	pendingBounds = read;
+	return read;
 }
 
 function boundsIntersect(a: GeoBounds, b: GeoBounds): boolean {
@@ -159,6 +176,12 @@ export const routingFetchQueue = fetchers.queue;
  * rethrow so MapLibre can surface the missing-font/sprite.
  */
 export function registerOfflineProtocol(): void {
+	// Every tile lookup consults the downloaded areas and the routing cache's
+	// in-memory index. Load both now, at app start, so the first tiles of the
+	// map don't each wait for those database reads.
+	void downloadedAreaBounds();
+	void routingCache.whenReady();
+
 	maplibregl.addProtocol(
 		'offline',
 		async (
