@@ -7,8 +7,8 @@
  * Overpass (`overPassApi.ts`) stays in place for single-node reads (§4.7) and
  * is untouched here.
  */
-import { fromFeature } from 'flatgeobuf/lib/mjs/geojson/feature';
-import { HttpRangeClient, HttpReader } from 'flatgeobuf/lib/mjs/http-reader';
+import { fromFeature } from 'flatgeobuf/lib/mjs/geojson/feature.js';
+import { HttpRangeClient, HttpReader } from 'flatgeobuf/lib/mjs/http-reader.js';
 import { OverPassElement } from '@/mapHandler/overPassApi';
 import { GeoBounds } from '@/types/geo';
 import { OsmType } from '@/helper/osmRef';
