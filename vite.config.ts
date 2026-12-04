@@ -6,7 +6,6 @@ import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 // Utilities
 import { defineConfig } from 'vite';
 import { fileURLToPath, URL } from 'node:url';
-import { readFileSync } from 'node:fs';
 
 // Check if building for native platforms (Android/iOS)
 const isNativeBuild = process.env.BUILD_TARGET === 'native';
@@ -222,31 +221,6 @@ const pwaOptions: Partial<VitePWAOptions> = {
 	}
 };
 
-/**
- * The component files of `@ionic/core`, which the build treats as free of side
- * effects so the components the app never uses are dropped.
- *
- * `@ionic/vue`'s entry imports every `@ionic/core/components/ion-*.js` file
- * for its (pure, tree-shakeable) wrappers, but those files run top-level code
- * (the component class goes through `proxyCustomElement(...)`) and
- * `@ionic/core` declares no `sideEffects`, so Rollup kept all of them, used or
- * not (~145 KB of unused components in the startup bundle, ~26 KB gzipped).
- * Nothing in those files registers an element
- * on import; that only happens when their `defineCustomElement()` is called,
- * which the wrapper of a used component (or a component depending on it)
- * does. So a file whose exports nobody uses can safely be dropped. The shared
- * `p-*.js` chunks keep their default handling.
- *
- * Files with a dynamic `import()` keep their side effects: dropping one of
- * those crashes Rollup 4.59's chunk assignment
- * ("dependentEntriesByModule.get is not a function").
- */
-const IONIC_COMPONENT_FILE = /[\\/]@ionic[\\/]core[\\/]components[\\/]ion-[\w-]+\.js$/;
-
-function isSideEffectFreeIonicComponent(id: string): boolean {
-	return IONIC_COMPONENT_FILE.test(id) && !readFileSync(id, 'utf8').includes('import(');
-}
-
 // https://vitejs.dev/config/
 export default defineConfig({
 	plugins: [
@@ -266,13 +240,6 @@ export default defineConfig({
 		// runtime caching (map tiles) with no precaching or navigation fallback
 		VitePWA(pwaOptions)
 	],
-	build: {
-		rollupOptions: {
-			treeshake: {
-				moduleSideEffects: (id) => !isSideEffectFreeIonicComponent(id)
-			}
-		}
-	},
 	define: {
 		'process.env': {},
 		// Expose build target to client code for conditional service worker handling
