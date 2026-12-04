@@ -249,7 +249,7 @@
 			"wallHydrant": "Wandhydrant"
 		},
 		"resetView": "Ansicht zurücksetzen",
-		"unsupported": "Die Karte kann auf diesem Gerät nicht angezeigt werden: Die Grafik unterstützt WebGL 2 nicht."
+		"unsupported": "Die Karte konnte auf diesem Gerät nicht gestartet werden."
 	},
 	"addressSearch": {
 		"placeholder": "Adresse suchen...",

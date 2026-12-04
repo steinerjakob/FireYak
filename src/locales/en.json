@@ -249,7 +249,7 @@
 			"wallHydrant": "Wall Hydrant"
 		},
 		"resetView": "Reset view",
-		"unsupported": "The map can't be shown on this device: its graphics don't support WebGL 2."
+		"unsupported": "The map could not be started on this device."
 	},
 	"addressSearch": {
 		"placeholder": "Search address...",

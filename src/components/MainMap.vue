@@ -1450,7 +1450,13 @@ function stopWatchingLocation() {
 	}
 }
 
-async function getCurrentLocation(): Promise<GeoPoint> {
+/**
+ * The location the nearby search measures from: a custom (deep-link) location,
+ * else the user's location (acquired now if needed), else the map center.
+ * `null` when none is available — no location and no map (MapLibre could not
+ * be created on this device).
+ */
+async function getCurrentLocation(): Promise<GeoPoint | null> {
 	// if a custom location is active, use it to find the nearest water source
 	if (customLocationMarker) {
 		const lngLat = customLocationMarker.getLngLat();
@@ -1459,12 +1465,14 @@ async function getCurrentLocation(): Promise<GeoPoint> {
 
 	if (currentUserLocation.value) {
 		return currentUserLocation.value;
-	} else {
-		await showUserLocation();
 	}
+	await showUserLocation();
+	// Acquired during the wait: use it, not the center the map is flying from.
+	if (currentUserLocation.value) return currentUserLocation.value;
 
 	// Fallback to map center
-	const center = rootMap!.getCenter();
+	if (!rootMap) return null;
+	const center = rootMap.getCenter();
 	return { lat: center.lat, lng: center.lng };
 }
 
@@ -2062,8 +2070,9 @@ async function initMap() {
 		});
 	} catch (error) {
 		// MapLibre 6 needs WebGL2 and throws when the device (or a GPU the
-		// browser blocks) can't provide it. Keep the rest of the screen working
-		// and say why the map is missing.
+		// browser blocks) can't provide it — the usual, not the only, cause.
+		// Keep the rest of the screen working and say the map is missing,
+		// without claiming a specific reason.
 		console.error('Map could not be created:', error);
 		void toastController
 			.create({ message: t('map.unsupported'), duration: 10000 })
