@@ -1,9 +1,23 @@
 /* App-side adjustments on top of @rdlabo/ionic-theme-ios26 */
 
-/* The iOS 26 theme turns every fab into neutral white glass, discarding
-   color="…" while the icon keeps its contrast color (white) — invisible.
-   Keep the primary action prominent with primary-tinted glass instead
-   (the theme's blur/border/shadow from ::part(native) still apply). */
+/* The theme offsets start-side fabs by --ios26-menu-width (360px by
+   default) to clear a split-pane menu. FireYak has no menu, so the offset
+   pushed the left fabs off-screen to the right. `initial` makes the variable
+   invalid, so the theme falls back to the safe-area inset. */
+:root[mode='ios'] ion-fab {
+	--ios26-menu-width: initial;
+}
+
+/* The theme paints its glass through --background, which color="…" replaces
+   with the solid color, so color="light" fabs lost the glass. Paint it on
+   the native part, which wins over the color. */
+:root[mode='ios'] ion-fab ion-fab-button.ion-color::part(native) {
+	background: rgba(var(--ios-theme-glass-background-rgb, var(--ios26-glass-background-rgb)), 0.72);
+}
+
+/* Keep the primary action prominent with primary-tinted glass instead of
+   the neutral glass (the theme's blur/border/shadow from ::part(native)
+   still apply), with a contrasting icon. */
 :root[mode='ios'] ion-fab ion-fab-button[color='primary']::part(native) {
 	background: rgba(var(--ion-color-primary-rgb), 0.85);
 }
