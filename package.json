@@ -31,7 +31,7 @@
 		"@capacitor/core": "^8.6.3",
 		"@capacitor/filesystem": "^8.1.6",
 		"@capacitor/geolocation": "^8.2.6",
-		"@capacitor/inappbrowser": "^3.0.3",
+		"@capacitor/inappbrowser": "^4.1.1",
 		"@capacitor/ios": "^8.6.3",
 		"@capacitor/network": "^8.0.1",
 		"@capacitor/preferences": "^8.0.1",
