@@ -120,7 +120,11 @@ jobs:
           LOG_PID=$!
           START=$(date +%s)
 
-          LAUNCH=$(xcrun simctl launch --terminate-running-process \
+          # Unbuffered stdout (as Xcode launches apps): Capacitor's "Loading app
+          # at" is a Swift print, block-buffered when stdout is a file, and the
+          # grep below runs while the app is still alive. Without this it only
+          # reached the file once enough bridge logging had filled the buffer.
+          LAUNCH=$(SIMCTL_CHILD_NSUnbufferedIO=YES xcrun simctl launch --terminate-running-process \
             --stdout="$SMOKE_DIR/stdout.txt" --stderr="$SMOKE_DIR/stderr.txt" \
             "$SIM_UDID" "$BUNDLE_ID")
           echo "$LAUNCH"
@@ -147,7 +151,10 @@ jobs:
             echo "::error::App exited within ${ALIVE_SECONDS}s of launch on $SIM_RUNTIME (crash reports and logs are in the smoke-test artifact)"
             exit 1
           fi
-          if ! grep -q "Loading app at" "$SMOKE_DIR/stdout.txt" "$SMOKE_DIR/stderr.txt"; then
+          # Capacitor's own log line, or WebKit's page-load timing for the app's
+          # web view in the OS log (independent of stdout buffering).
+          if ! grep -q "Loading app at" "$SMOKE_DIR/stdout.txt" "$SMOKE_DIR/stderr.txt" \
+            && ! grep -q "didGeneratePageLoadTiming.*loadEvent=" "$SMOKE_DIR/os-log.txt"; then
             echo "::error::App stayed alive but Capacitor never started loading the web app"
             exit 1
           fi

@@ -46,7 +46,13 @@ export interface TileFetchDeps {
 		y: number,
 		signal?: AbortSignal
 	): Promise<ArrayBuffer>;
-	/** Write-through gate of map browsing. */
+	/**
+	 * Whether the tile's footprint overlaps a downloaded area: the write-through
+	 * gate of map browsing, and the gate of every area-store lookup (the store
+	 * holds no tile outside an area). Must be cheap — it runs on every tile.
+	 * Rejects when the areas cannot be read: lookups then read the area store
+	 * anyway, and nothing is written through.
+	 */
 	insideDownloadedArea(z: number, x: number, y: number): Promise<boolean>;
 	isOnline(): boolean;
 	/** A routing or prefetch tile landed in the routing cache. */
@@ -80,13 +86,27 @@ const copy = (bytes: ArrayBuffer | null) => (bytes ? bytes.slice(0) : null);
 export function createTileFetchers(deps: TileFetchDeps): TileFetchers {
 	const queue = deps.queue ?? new FetchQueue<ArrayBuffer | null>();
 
+	/**
+	 * Whether the area store may hold the tile. Only a confirmed "outside every
+	 * area" skips it: with the areas unreadable the store is still consulted.
+	 */
+	const mayBeInArea = (z: number, x: number, y: number) =>
+		deps.insideDownloadedArea(z, x, y).catch(() => true);
+	/** The write-through gate: no write while the areas cannot be read. */
+	const writesThrough = (z: number, x: number, y: number) =>
+		deps.insideDownloadedArea(z, x, y).catch(() => false);
+
 	async function readLocal(
 		source: string,
 		z: number,
 		x: number,
 		y: number
 	): Promise<ArrayBuffer | null> {
-		const area = await deps.areaStore.get(source, z, x, y);
+		// The area store only holds tiles of downloaded areas (bulk download and
+		// write-through are both gated on it), so a tile outside every area can
+		// skip that database read. The gate is answered from memory; the read it
+		// saves held every first-view tile of a startup back by ~100 ms.
+		const area = (await mayBeInArea(z, x, y)) ? await deps.areaStore.get(source, z, x, y) : null;
 		if (area) return area.arrayBuffer();
 		return deps.routingCache.get(source, z, x, y);
 	}
@@ -122,7 +142,7 @@ export function createTileFetchers(deps: TileFetchDeps): TileFetchers {
 			if (local) return local;
 			try {
 				const bytes = await deps.network(source, z, x, y, signal);
-				if (await deps.insideDownloadedArea(z, x, y)) {
+				if (await writesThrough(z, x, y)) {
 					await deps.areaStore.put(source, z, x, y, new Blob([bytes.slice(0)]));
 				}
 				return bytes;
@@ -155,7 +175,7 @@ export function createTileFetchers(deps: TileFetchDeps): TileFetchers {
 					() => false
 				);
 			}
-			if (await deps.areaStore.has(source, z, x, y)) return false;
+			if ((await mayBeInArea(z, x, y)) && (await deps.areaStore.has(source, z, x, y))) return false;
 			if (!deps.isOnline()) return false;
 			return fetchToCache(source, z, x, y, priority).then(
 				(bytes) => bytes !== null,

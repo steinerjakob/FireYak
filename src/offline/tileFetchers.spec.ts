@@ -31,7 +31,10 @@ function fakes(options: { networkMs?: number; online?: boolean } = {}) {
 					reject(new DOMException('aborted', 'AbortError'));
 				});
 			}),
-		insideDownloadedArea: async () => false,
+		// Mirrors the real invariant: the area store only holds tiles that lie
+		// inside a downloaded area.
+		insideDownloadedArea: async (z, x, y) =>
+			[...area.keys()].some((k) => k.endsWith(`/${z}/${x}/${y}`)),
 		isOnline: () => options.online ?? true,
 		onArrived: () => {
 			arrived++;
@@ -56,6 +59,49 @@ describe('lookup order: downloaded areas, routing cache, network', () => {
 		f.cache.clear();
 		expect(await fetchers.prefetchTile('terrain', 14, 1, 1, PRIORITY.gpsRing)).toBe(false);
 		expect(f.calls).toEqual([]);
+	});
+
+	it('a tile outside every downloaded area never reads the area store', async () => {
+		const f = fakes();
+		const reads: string[] = [];
+		const areaGet = f.deps.areaStore.get;
+		const areaHas = f.deps.areaStore.has;
+		f.deps.areaStore.get = (s, z, x, y) => (reads.push(key(s, z, x, y)), areaGet(s, z, x, y));
+		f.deps.areaStore.has = (s, z, x, y) => (reads.push(key(s, z, x, y)), areaHas(s, z, x, y));
+		f.cache.set(key('protomaps', 15, 5, 5), bytes(7));
+		const fetchers = createTileFetchers(f.deps);
+
+		expect((await fetchers.fetchTileCacheFirst('protomaps', 15, 5, 5))!.byteLength).toBe(7);
+		const net = fetchers.fetchTileCacheFirst('protomaps', 15, 6, 6);
+		await vi.runAllTimersAsync();
+		expect((await net)!.byteLength).toBe(16);
+		const pre = fetchers.prefetchTile('protomaps', 15, 7, 7, PRIORITY.gpsRing);
+		await vi.runAllTimersAsync();
+		expect(await pre).toBe(true);
+		expect(reads).toEqual([]);
+	});
+
+	it('when the downloaded areas cannot be read, the area store is still consulted', async () => {
+		const f = fakes({ online: false });
+		f.area.set(key('terrain', 14, 2, 2), new Blob([new Uint8Array([1, 2, 3, 4])]));
+		f.deps.insideDownloadedArea = () => Promise.reject(new Error('db unavailable'));
+		const fetchers = createTileFetchers(f.deps);
+
+		expect((await fetchers.fetchTileCacheFirst('terrain', 14, 2, 2))!.byteLength).toBe(4);
+		expect((await fetchers.fetchRoutingTile('terrain', 14, 2, 2))!.byteLength).toBe(4);
+		expect(await fetchers.prefetchTile('terrain', 14, 2, 2, PRIORITY.gpsRing)).toBe(false);
+		expect(f.calls).toEqual([]);
+	});
+
+	it('when the downloaded areas cannot be read, browsed tiles are not written through', async () => {
+		const f = fakes();
+		f.deps.insideDownloadedArea = () => Promise.reject(new Error('db unavailable'));
+		const fetchers = createTileFetchers(f.deps);
+
+		const net = fetchers.fetchTileCacheFirst('protomaps', 15, 6, 6);
+		await vi.runAllTimersAsync();
+		expect((await net)!.byteLength).toBe(16);
+		expect(f.area.size).toBe(0);
 	});
 
 	it('the routing cache answers before the network, also for map browsing', async () => {

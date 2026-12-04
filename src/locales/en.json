@@ -248,7 +248,8 @@
 			"undergroundHydrant": "Underground Hydrant",
 			"wallHydrant": "Wall Hydrant"
 		},
-		"resetView": "Reset view"
+		"resetView": "Reset view",
+		"unsupported": "The map could not be started on this device."
 	},
 	"addressSearch": {
 		"placeholder": "Search address...",

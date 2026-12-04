@@ -1,5 +1,11 @@
 {
-	"unreleased": [],
+	"unreleased": [
+		{
+			"type": "improvement",
+			"en": "The map starts faster: water sources appear right away instead of waiting for the whole map to load.",
+			"de": "Die Karte startet schneller: Wasserentnahmestellen erscheinen sofort, statt auf die ganze Karte zu warten."
+		}
+	],
 	"releases": [
 		{
 			"version": "2.21.0",

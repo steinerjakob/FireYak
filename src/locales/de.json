@@ -248,7 +248,8 @@
 			"undergroundHydrant": "Unterflurhydrant",
 			"wallHydrant": "Wandhydrant"
 		},
-		"resetView": "Ansicht zurücksetzen"
+		"resetView": "Ansicht zurücksetzen",
+		"unsupported": "Die Karte konnte auf diesem Gerät nicht gestartet werden."
 	},
 	"addressSearch": {
 		"placeholder": "Adresse suchen...",

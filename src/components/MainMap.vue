@@ -135,7 +135,7 @@
 	</div>
 </template>
 <script lang="ts" setup>
-import maplibregl from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { layers as protomapsLayers } from '@protomaps/basemaps';
 import selectedMarkerIconUrl from '../assets/markers/selectedmarker.png';
@@ -1450,7 +1450,13 @@ function stopWatchingLocation() {
 	}
 }
 
-async function getCurrentLocation(): Promise<GeoPoint> {
+/**
+ * The location the nearby search measures from: a custom (deep-link) location,
+ * else the user's location (acquired now if needed), else the map center.
+ * `null` when none is available — no location and no map (MapLibre could not
+ * be created on this device).
+ */
+async function getCurrentLocation(): Promise<GeoPoint | null> {
 	// if a custom location is active, use it to find the nearest water source
 	if (customLocationMarker) {
 		const lngLat = customLocationMarker.getLngLat();
@@ -1459,12 +1465,14 @@ async function getCurrentLocation(): Promise<GeoPoint> {
 
 	if (currentUserLocation.value) {
 		return currentUserLocation.value;
-	} else {
-		await showUserLocation();
 	}
+	await showUserLocation();
+	// Acquired during the wait: use it, not the center the map is flying from.
+	if (currentUserLocation.value) return currentUserLocation.value;
 
 	// Fallback to map center
-	const center = rootMap!.getCenter();
+	if (!rootMap) return null;
+	const center = rootMap.getCenter();
 	return { lat: center.lat, lng: center.lng };
 }
 
@@ -1528,19 +1536,44 @@ function recomputeAfterLateData(): void {
 }
 const stopRoutingDataWatch = onRoutingDataArrived(recomputeAfterLateData);
 
-async function loadMarkerImages(map: maplibregl.Map) {
-	const entries = Object.entries(markerIconUrls);
-	for (const [name, url] of entries) {
-		if (map.hasImage(name)) continue;
-		try {
-			const response = await map.loadImage(url);
-			if (!map.hasImage(name)) {
-				map.addImage(name, response.data);
+/**
+ * The decoded marker icons, shared by every style (re)load. Decoded by the
+ * browser directly, in parallel, rather than through `map.loadImage`: that
+ * queue is shared with the raster and DEM tiles of the first view, so the
+ * icons — and with them the first marker render — waited behind the tiles.
+ * Started in {@link initMap} before the map is built, so the decode overlaps
+ * the style and tile loading.
+ */
+let markerIconsPromise: Promise<Array<[string, HTMLImageElement] | null>> | null = null;
+
+function decodeMarkerIcons(): Promise<Array<[string, HTMLImageElement] | null>> {
+	markerIconsPromise ??= Promise.all(
+		Object.entries(markerIconUrls).map(async ([name, url]) => {
+			try {
+				const image = new Image();
+				image.src = url;
+				await image.decode();
+				return [name, image] as [string, HTMLImageElement];
+			} catch (e) {
+				console.warn(`Failed to load marker image "${name}":`, e);
+				return null;
 			}
-		} catch (e) {
-			// Image may have been added by a concurrent style reload
-			console.warn(`Failed to load marker image "${name}":`, e);
-		}
+		})
+	).then((icons) => {
+		// Let the next style load retry an icon that failed (e.g. offline
+		// before the service worker cached it).
+		if (icons.includes(null)) markerIconsPromise = null;
+		return icons;
+	});
+	return markerIconsPromise;
+}
+
+async function loadMarkerImages(map: maplibregl.Map) {
+	for (const icon of await decodeMarkerIcons()) {
+		if (!icon) continue;
+		const [name, image] = icon;
+		// Image may have been added by a concurrent style reload
+		if (!map.hasImage(name)) map.addImage(name, image);
 	}
 	// Status badges (issue #118) are drawn on a canvas, not loaded from a file.
 	for (const [status, name] of Object.entries(STATUS_BADGE_IMAGE)) {
@@ -2010,34 +2043,50 @@ async function initMap() {
 
 	mapReady = false;
 
+	void decodeMarkerIcons();
 	const savedView = restoreMapView();
 	applyMapLayerSelection(mapLayer.value);
 
-	rootMap = new maplibregl.Map({
-		container: MAP_ELEMENT_ID,
-		style: getProtomapsStyle(),
-		center: savedView?.center || FALLBACK_CENTER,
-		zoom: savedView?.zoom ?? FALLBACK_ZOOM,
-		maxZoom: 19,
-		dragRotate: true,
-		touchZoomRotate: true,
-		pitchWithRotate: true,
-		pitch: 0,
-		maxPitch: 75,
-		// Mapterhorn elevation feeds hose routing and the pump calculation even
-		// when the 3D terrain/hillshade layers (and their source) are off, so it
-		// is always credited. MapLibre drops the duplicate when the terrain
-		// source adds the same string.
-		attributionControl: {
-			compact: true,
-			customAttribution: [MAPLIBRE_ATTRIBUTION, MAPTERHORN_ATTRIBUTION]
-		}
-	});
+	try {
+		rootMap = new maplibregl.Map({
+			container: MAP_ELEMENT_ID,
+			style: getProtomapsStyle(),
+			center: savedView?.center || FALLBACK_CENTER,
+			zoom: savedView?.zoom ?? FALLBACK_ZOOM,
+			maxZoom: 19,
+			dragRotate: true,
+			touchZoomRotate: true,
+			pitchWithRotate: true,
+			pitch: 0,
+			maxPitch: 75,
+			// Mapterhorn elevation feeds hose routing and the pump calculation even
+			// when the 3D terrain/hillshade layers (and their source) are off, so it
+			// is always credited. MapLibre drops the duplicate when the terrain
+			// source adds the same string.
+			attributionControl: {
+				compact: true,
+				customAttribution: [MAPLIBRE_ATTRIBUTION, MAPTERHORN_ATTRIBUTION]
+			}
+		});
+	} catch (error) {
+		// MapLibre 6 needs WebGL2 and throws when the device (or a GPU the
+		// browser blocks) can't provide it — the usual, not the only, cause.
+		// Keep the rest of the screen working and say the map is missing,
+		// without claiming a specific reason.
+		console.error('Map could not be created:', error);
+		void toastController
+			.create({ message: t('map.unsupported'), duration: 10000 })
+			.then((toast) => toast.present());
+		return;
+	}
 
-	// Important: force MapLibre to recalc size after layout is ready
-	await ensureMapSize();
-
-	rootMap.on('load', async () => {
+	// Set the marker layers up as soon as the style is parsed, not on `load`:
+	// `load` only fires once every basemap, terrain and satellite tile of the
+	// first view has arrived, and the markers (served from the local cache)
+	// would otherwise wait for the slowest of them. Registered before the first
+	// `await` below, because the style can finish loading during that frame.
+	// `once`, because a later `setStyle` re-adds the layers in `reloadMapStyle`.
+	rootMap.once('style.load', async () => {
 		if (!rootMap) return;
 		mapReady = true;
 
@@ -2077,6 +2126,9 @@ async function initMap() {
 		const recenterOnFreshInstall = !savedView && !hasExternalLocation && !route.params.markerId;
 		activateLocationOnStartup(recenterOnFreshInstall);
 	});
+
+	// Important: force MapLibre to recalc size after layout is ready
+	await ensureMapSize();
 }
 
 function watchExternalLocationQuery() {
@@ -2186,9 +2238,9 @@ onMounted(async () => {
 		() => mapLayer.value,
 		() => {
 			syncMapStyleWithPreferences();
-			// If map isn't ready yet, queue the style sync for after load
+			// If map isn't ready yet, queue the style sync for once the style has loaded
 			if (rootMap && !mapReady) {
-				rootMap.once('load', () => {
+				rootMap.once('style.load', () => {
 					syncMapStyleWithPreferences();
 				});
 			}

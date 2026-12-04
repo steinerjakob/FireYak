@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { ref, watch } from 'vue';
 import { Preferences } from '@capacitor/preferences';
-import type maplibregl from 'maplibre-gl';
+import type * as maplibregl from 'maplibre-gl';
 import { DEFAULT_MAX_HOSE_PRESSURE_BAR, parseStoredMaxHosePressure } from '@/helper/hosePressure';
 
 const STORAGE_KEYS = {

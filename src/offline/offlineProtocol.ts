@@ -1,7 +1,8 @@
-import maplibregl, { type RequestParameters, type GetResourceResponse } from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
+import type { RequestParameters, GetResourceResponse } from 'maplibre-gl';
 import { tileStore } from '@/offline/tileStore';
 import { tileToBounds } from '@/offline/tileMath';
-import { getAllOfflineAreas, type OfflineArea } from '@/mapHandler/databaseHandler';
+import { readAllOfflineAreas, type OfflineArea } from '@/mapHandler/databaseHandler';
 import { GeoBounds } from '@/types/geo';
 import { routingCache } from '@/offline/routingCache';
 import { createTileFetchers } from '@/offline/tileFetchers';
@@ -38,26 +39,51 @@ const ASSET_URL_RE = /^offline:\/\/assets\/(.+)$/;
 const AREAS_TTL_MS = 15_000;
 let cachedBounds: GeoBounds[] | null = null;
 let cachedAt = 0;
+/** The read in flight, shared so a burst of tile requests reads only once. */
+let pendingBounds: Promise<GeoBounds[]> | null = null;
+/** Bumped on invalidation, so a read that started before it isn't cached. */
+let boundsGeneration = 0;
 
 /** Drops the in-memory downloaded-areas cache (called when areas change). */
 export function invalidateDownloadedAreasCache(): void {
 	cachedBounds = null;
+	pendingBounds = null;
+	boundsGeneration++;
 }
 
+/**
+ * The downloaded areas' bounds. Rejects when the areas cannot be read; a
+ * failed read is not cached (an empty list would claim "no areas" and turn
+ * off the area-store lookups), so the next tile tries again.
+ */
 async function downloadedAreaBounds(): Promise<GeoBounds[]> {
-	const now = Date.now();
-	if (cachedBounds && now - cachedAt < AREAS_TTL_MS) return cachedBounds;
-	const areas: OfflineArea[] = await getAllOfflineAreas();
-	cachedBounds = areas.map((a) => a.bounds);
-	cachedAt = now;
-	return cachedBounds;
+	if (cachedBounds && Date.now() - cachedAt < AREAS_TTL_MS) return cachedBounds;
+	if (pendingBounds) return pendingBounds;
+	const generation = boundsGeneration;
+	const read = readAllOfflineAreas()
+		.then((areas: OfflineArea[]) => {
+			const bounds = areas.map((a) => a.bounds);
+			if (generation === boundsGeneration) {
+				cachedBounds = bounds;
+				cachedAt = Date.now();
+			}
+			return bounds;
+		})
+		.finally(() => {
+			if (pendingBounds === read) pendingBounds = null;
+		});
+	pendingBounds = read;
+	return read;
 }
 
 function boundsIntersect(a: GeoBounds, b: GeoBounds): boolean {
 	return a.west <= b.east && a.east >= b.west && a.south <= b.north && a.north >= b.south;
 }
 
-/** True when the tile's footprint overlaps any downloaded area (write-through gate). */
+/**
+ * True when the tile's footprint overlaps any downloaded area (write-through
+ * gate); rejects when the areas cannot be read.
+ */
 async function isInsideDownloadedArea(z: number, x: number, y: number): Promise<boolean> {
 	const bounds = await downloadedAreaBounds();
 	if (bounds.length === 0) return false;
@@ -159,6 +185,12 @@ export const routingFetchQueue = fetchers.queue;
  * rethrow so MapLibre can surface the missing-font/sprite.
  */
 export function registerOfflineProtocol(): void {
+	// Every tile lookup consults the downloaded areas and the routing cache's
+	// in-memory index. Load both now, at app start, so the first tiles of the
+	// map don't each wait for those database reads.
+	downloadedAreaBounds().catch((e) => console.error('Error reading offline areas:', e));
+	void routingCache.whenReady();
+
 	maplibregl.addProtocol(
 		'offline',
 		async (
