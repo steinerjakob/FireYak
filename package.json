@@ -57,10 +57,10 @@
 		"vue-router": "^4.6.5"
 	},
 	"devDependencies": {
-		"@babel/types": "^7.29.17",
+		"@babel/types": "^8.1.5",
 		"@capacitor/cli": "^8.6.3",
-		"@commitlint/cli": "^18.6.1",
-		"@commitlint/config-conventional": "^18.6.3",
+		"@commitlint/cli": "^21.3.0",
+		"@commitlint/config-conventional": "^21.3.0",
 		"@eslint/eslintrc": "^3.3.7",
 		"@eslint/js": "^10.0.1",
 		"@jsquash/webp": "^1.5.0",
@@ -68,7 +68,7 @@
 		"@typescript-eslint/eslint-plugin": "^8.56.1",
 		"@vitejs/plugin-vue": "^6.1.1",
 		"@vue/eslint-config-typescript": "^14.9.0",
-		"cross-env": "^7.0.3",
+		"cross-env": "^10.1.0",
 		"eslint": "^10.16.0",
 		"eslint-config-prettier": "^10.1.9",
 		"eslint-plugin-prettier": "^5.5.7",
@@ -77,18 +77,23 @@
 		"fake-indexeddb": "^6.2.8",
 		"globals": "^17.15.0",
 		"husky": "^9.1.7",
-		"lint-staged": "^16.4.0",
+		"lint-staged": "^17.6.3",
 		"prettier": "^3.10.2",
 		"sass": "^1.108.2",
-		"stylelint": "^17.16.0",
-		"stylelint-config-standard": "^40.0.0",
-		"stylelint-config-standard-scss": "^17.0.0",
+		"stylelint": "^18.2.0",
+		"stylelint-config-standard": "^41.1.0",
+		"stylelint-config-standard-scss": "^18.0.0",
 		"stylelint-scss": "^7.5.0",
 		"typescript": "^5.9.3",
-		"unplugin-fonts": "^1.4.0",
-		"vite": "^7.3.8",
-		"vite-plugin-pwa": "^1.3.0",
+		"unplugin-fonts": "^2.1.0",
+		"vite": "^8.4.1",
+		"vite-plugin-pwa": "^2.0.0",
 		"vitest": "^5.1.2",
 		"vue-tsc": "^3.3.14"
+	},
+	"overrides": {
+		"workbox-build": {
+			"glob": "^14.0.7"
+		}
 	}
 }
