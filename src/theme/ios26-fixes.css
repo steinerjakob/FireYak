@@ -33,3 +33,35 @@
 	background: rgba(var(--ios26-glass-background-rgb), 0.72);
 	backdrop-filter: blur(4px) saturate(220%);
 }
+
+/* Sheet headers (marker info, nearby, edit, pump calculation) opt their
+   button groups out of the theme: since theme 9 every toolbar button is its
+   own large glass pill, which crowds the title in a sheet. `.glass-pill`
+   keeps the theme 2.x look instead: one compact glass pill around the group,
+   with plain icons inside. */
+:root[mode='ios'] ion-buttons.glass-pill {
+	background: rgba(var(--ios26-glass-background-rgb), 0.72);
+	backdrop-filter: blur(2px) saturate(360%);
+	box-shadow:
+		inset 0 0 8px 0 rgba(var(--ios26-glass-box-shadow-color-rgb), 0.2),
+		0 0 10px 0 rgba(var(--ios26-glass-box-shadow-color-rgb), 0.82);
+	border: 0.5px solid rgba(var(--ios26-glass-border-color-rgb), 1);
+	border-left-color: rgba(var(--ios26-glass-border-color-rgb), 0.6);
+	border-right-color: rgba(var(--ios26-glass-border-color-rgb), 0.8);
+	border-radius: 25px;
+	overflow: hidden;
+}
+
+:root[mode='ios'] ion-buttons.glass-pill ion-button {
+	--padding-top: 16px;
+	--padding-bottom: 16px;
+	--padding-start: 1em;
+	--padding-end: 1em;
+	margin: 0;
+	color: rgb(var(--ion-text-color-rgb, 0, 0, 0));
+	font-weight: 500;
+}
+
+:root[mode='ios'] ion-buttons.glass-pill ion-button::part(native) {
+	min-height: 42px;
+}

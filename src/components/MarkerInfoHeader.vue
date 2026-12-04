@@ -104,7 +104,7 @@ const shareMarker = async () => {
 	<ion-header class="ion-no-border ios26-disabled">
 		<ion-toolbar class="ios26-disabled">
 			<ion-title>{{ getTitle() }}</ion-title>
-			<ion-buttons slot="end">
+			<ion-buttons class="ios26-disabled glass-pill" slot="end">
 				<ion-button v-if="editAllowed" @click="startEdit" :title="t('markerEdit.title.edit')">
 					<ion-icon :icon="createOutline" />
 				</ion-button>

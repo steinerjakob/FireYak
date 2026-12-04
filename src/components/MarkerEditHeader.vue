@@ -33,7 +33,7 @@ const closePanel = () => {
 	     button pills are page-header chrome and look broken inside sheets -->
 	<ion-header class="ion-no-border ios26-disabled">
 		<ion-toolbar class="ios26-disabled">
-			<ion-buttons slot="start">
+			<ion-buttons class="ios26-disabled glass-pill" slot="start">
 				<!-- Pond areas are never deleted: the button only removes the
 				     fire-pond information and keeps the water body. -->
 				<ion-button
@@ -54,7 +54,7 @@ const closePanel = () => {
 				{{ t(titleKey) }}
 			</ion-title>
 
-			<ion-buttons slot="end">
+			<ion-buttons class="ios26-disabled glass-pill" slot="end">
 				<ion-button @click="closePanel">
 					<ion-icon :icon="close" />
 				</ion-button>
