@@ -104,7 +104,7 @@ const shareMarker = async () => {
 	<ion-header class="ion-no-border ios26-disabled">
 		<ion-toolbar class="ios26-disabled">
 			<ion-title>{{ getTitle() }}</ion-title>
-			<ion-buttons slot="end">
+			<ion-buttons class="ios26-disabled glass-pill" slot="end">
 				<ion-button v-if="editAllowed" @click="startEdit" :title="t('markerEdit.title.edit')">
 					<ion-icon :icon="createOutline" />
 				</ion-button>
@@ -133,11 +133,11 @@ ion-header {
 		border-top-right-radius: var(--border-radius);
 	}
 
+	/* ios mode inherits --border-radius from the sheet (the iOS 26 theme's
+	   30px): the sheet doesn't clip its content (overflow: visible for the
+	   floating thumbnail), so the toolbar has to round itself to match. */
 	.md {
 		--border-radius: 28px;
-	}
-	.ios {
-		--border-radius: 10px;
 	}
 }
 </style>

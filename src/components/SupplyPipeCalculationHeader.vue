@@ -23,7 +23,7 @@ const closeSupplyPipe = () => {
 	     button pills are page-header chrome and look broken inside sheets -->
 	<ion-header class="ion-no-border ios26-disabled">
 		<ion-toolbar class="ios26-disabled">
-			<ion-buttons slot="start">
+			<ion-buttons class="ios26-disabled glass-pill" slot="start">
 				<ion-button
 					v-show="pumpCalculation.calculationResult.value"
 					@click="pumpCalculation.calculationResult.value = null"
@@ -34,7 +34,11 @@ const closeSupplyPipe = () => {
 			</ion-buttons>
 
 			<ion-title>{{ getTitle() }}</ion-title>
-			<ion-buttons slot="start" v-show="!pumpCalculation.calculationResult.value">
+			<ion-buttons
+				class="ios26-disabled glass-pill"
+				slot="start"
+				v-show="!pumpCalculation.calculationResult.value"
+			>
 				<ion-button @click="closeSupplyPipe" :title="t('pumpCalculation.buttons.close')">
 					<ion-icon :icon="close" />
 				</ion-button>

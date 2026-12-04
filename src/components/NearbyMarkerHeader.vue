@@ -16,7 +16,7 @@ const closePanel = () => {
 	     button pills are page-header chrome and look broken inside sheets -->
 	<ion-header class="ion-no-border ios26-disabled">
 		<ion-toolbar class="ios26-disabled">
-			<ion-buttons slot="start">
+			<ion-buttons class="ios26-disabled glass-pill" slot="start">
 				<ion-button @click="closePanel" :title="t('pumpCalculation.buttons.close')">
 					<ion-icon :icon="close" />
 				</ion-button>

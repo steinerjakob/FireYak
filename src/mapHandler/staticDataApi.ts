@@ -7,8 +7,8 @@
  * Overpass (`overPassApi.ts`) stays in place for single-node reads (§4.7) and
  * is untouched here.
  */
-import { deserialize } from 'flatgeobuf/lib/mjs/geojson';
-import { HttpRangeClient } from 'flatgeobuf/lib/mjs/http-reader';
+import { fromFeature } from 'flatgeobuf/lib/mjs/geojson/feature.js';
+import { HttpRangeClient, HttpReader } from 'flatgeobuf/lib/mjs/http-reader.js';
 import { OverPassElement } from '@/mapHandler/overPassApi';
 import { GeoBounds } from '@/types/geo';
 import { OsmType } from '@/helper/osmRef';
@@ -222,16 +222,14 @@ function positionCount(geometry: GeoJSON.Geometry): number {
  * A `flatgeobuf` range client that threads an {@link AbortSignal} through to the
  * underlying `fetch`.
  *
- * `deserialize()` takes no signal, and a bbox read is not one request but a
+ * The library's reads take no signal, and a bbox read is not one request but a
  * chain of them (header, index, then one batch per run of nearby features).
  * Breaking out of the consuming loop only stops *future* batches; the request
  * already in flight would keep downloading — on a large offline-area read that
- * is megabytes still arriving after the user hit Cancel. The library's own
- * `HttpRangeClient` is the seam: `BufferedHttpRangeClient` accepts either a URL
- * or a ready-made client instance (see its constructor's
- * `source: string | HttpRangeClient`), and the reader passes that same instance
- * on to every feature batch, so overriding `getRange` here makes *all* of the
- * read's I/O abortable.
+ * is megabytes still arriving after the user hit Cancel. The range client is
+ * the seam: `HttpReader.openSource()` takes a ready-made client and passes that
+ * same instance on to every feature batch, so overriding `getRange` here makes
+ * *all* of the read's I/O abortable.
  */
 class AbortableRangeClient extends HttpRangeClient {
 	private readonly signal: AbortSignal;
@@ -275,15 +273,13 @@ export async function fetchWaterSources(
 	bounds: GeoBounds,
 	signal?: AbortSignal
 ): Promise<OverPassElement[]> {
-	// `deserialize`'s typings only advertise the URL form, but the range client it
-	// builds internally accepts a prepared client just as well — see
-	// AbortableRangeClient.
-	const source = signal
-		? (new AbortableRangeClient(FGB_URL, signal) as unknown as string)
-		: FGB_URL;
+	const client = signal
+		? new AbortableRangeClient(FGB_URL, signal)
+		: new HttpRangeClient(FGB_URL, false);
+	const reader = await HttpReader.openSource(client);
 
 	const out: OverPassElement[] = [];
-	for await (const feature of deserialize(source, {
+	for await (const { id, feature: raw } of reader.selectBbox({
 		minX: bounds.west,
 		minY: bounds.south,
 		maxX: bounds.east,
@@ -292,7 +288,7 @@ export async function fetchWaterSources(
 		// Stops the generator (and with it any further range requests) as soon as
 		// the caller gives up, even mid-batch.
 		signal?.throwIfAborted();
-		const element = toOverPassElement(feature as GeoJSON.Feature);
+		const element = toOverPassElement(fromFeature(id, raw, reader.header) as GeoJSON.Feature);
 		if (element) out.push(element);
 	}
 	return out;

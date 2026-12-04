@@ -1,9 +1,23 @@
 /* App-side adjustments on top of @rdlabo/ionic-theme-ios26 */
 
-/* The iOS 26 theme turns every fab into neutral white glass, discarding
-   color="…" while the icon keeps its contrast color (white) — invisible.
-   Keep the primary action prominent with primary-tinted glass instead
-   (the theme's blur/border/shadow from ::part(native) still apply). */
+/* The theme offsets start-side fabs by --ios26-menu-width (360px by
+   default) to clear a split-pane menu. FireYak has no menu, so the offset
+   pushed the left fabs off-screen to the right. `initial` makes the variable
+   invalid, so the theme falls back to the safe-area inset. */
+:root[mode='ios'] ion-fab {
+	--ios26-menu-width: initial;
+}
+
+/* The theme paints its glass through --background, which color="…" replaces
+   with the solid color, so color="light" fabs lost the glass. Paint it on
+   the native part, which wins over the color. */
+:root[mode='ios'] ion-fab ion-fab-button.ion-color::part(native) {
+	background: rgba(var(--ios-theme-glass-background-rgb, var(--ios26-glass-background-rgb)), 0.72);
+}
+
+/* Keep the primary action prominent with primary-tinted glass instead of
+   the neutral glass (the theme's blur/border/shadow from ::part(native)
+   still apply), with a contrasting icon. */
 :root[mode='ios'] ion-fab ion-fab-button[color='primary']::part(native) {
 	background: rgba(var(--ion-color-primary-rgb), 0.85);
 }
@@ -18,4 +32,36 @@
 :root[mode='ios'] ion-popover:not(.ios26-disabled)::part(content) {
 	background: rgba(var(--ios26-glass-background-rgb), 0.72);
 	backdrop-filter: blur(4px) saturate(220%);
+}
+
+/* Sheet headers (marker info, nearby, edit, pump calculation) opt their
+   button groups out of the theme: since theme 9 every toolbar button is its
+   own large glass pill, which crowds the title in a sheet. `.glass-pill`
+   keeps the theme 2.x look instead: one compact glass pill around the group,
+   with plain icons inside. */
+:root[mode='ios'] ion-buttons.glass-pill {
+	background: rgba(var(--ios26-glass-background-rgb), 0.72);
+	backdrop-filter: blur(2px) saturate(360%);
+	box-shadow:
+		inset 0 0 8px 0 rgba(var(--ios26-glass-box-shadow-color-rgb), 0.2),
+		0 0 10px 0 rgba(var(--ios26-glass-box-shadow-color-rgb), 0.82);
+	border: 0.5px solid rgba(var(--ios26-glass-border-color-rgb), 1);
+	border-left-color: rgba(var(--ios26-glass-border-color-rgb), 0.6);
+	border-right-color: rgba(var(--ios26-glass-border-color-rgb), 0.8);
+	border-radius: 25px;
+	overflow: hidden;
+}
+
+:root[mode='ios'] ion-buttons.glass-pill ion-button {
+	--padding-top: 16px;
+	--padding-bottom: 16px;
+	--padding-start: 1em;
+	--padding-end: 1em;
+	margin: 0;
+	color: rgb(var(--ion-text-color-rgb, 0, 0, 0));
+	font-weight: 500;
+}
+
+:root[mode='ios'] ion-buttons.glass-pill ion-button::part(native) {
+	min-height: 42px;
 }
