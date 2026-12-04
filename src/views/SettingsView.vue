@@ -261,6 +261,7 @@ import { onMounted, onBeforeUnmount, ref } from 'vue';
 import { registerSegmentEffect } from '@rdlabo/ionic-theme-ios26';
 import { routingCache } from '@/offline/routingCache';
 import { MB, ROUTING_CACHE_MB_CHOICES } from '@/offline/routingCacheIndex';
+import { OsmWebViewOptions } from '@/services/OAuthService';
 
 // Liquid-glass knob animation for the theme segment (iOS 26 theme, ios mode
 // only — Ionic reflects the active mode on the <html> element).
@@ -381,10 +382,10 @@ const OSM_ACCOUNT_URL = `${OSM_WEB_URL}/account/edit`;
  */
 const openOsmProfile = async () => {
 	if (Capacitor.isNativePlatform()) {
-		const { InAppBrowser, DefaultWebViewOptions } = await import('@capacitor/inappbrowser');
+		const { InAppBrowser } = await import('@capacitor/inappbrowser');
 		await InAppBrowser.openInWebView({
 			url: OSM_ACCOUNT_URL,
-			options: DefaultWebViewOptions
+			options: OsmWebViewOptions
 		});
 	} else {
 		window.open(OSM_ACCOUNT_URL, '_blank');
