@@ -21,6 +21,7 @@ import {
 	sourceStatus,
 	type SourceStatus
 } from '@/helper/operationalStatus';
+import { formatVolume, isVolumeKey } from '@/helper/waterVolume';
 
 const markerStore = useMapMarkerStore();
 
@@ -166,9 +167,8 @@ const translateValue = (key: string, value: string): string => {
 		return `${value} bar`;
 	}
 
-	// Add unit for flow rate
-	if (['capacity', 'volume', 'water_tank:volume', 'water_volume'].includes(key)) {
-		return `${value} l`;
+	if (isVolumeKey(key)) {
+		return formatVolume(key, value);
 	}
 
 	// Return original value if no translation found

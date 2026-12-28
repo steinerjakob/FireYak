@@ -312,7 +312,7 @@
 			"markerType": "Select the type of water source you want to add.",
 			"waterSource": "The type of water body at this suction point (e.g., river, lake, pond). Helps fire departments identify the available water source.",
 			"access": "Indicates who can access this water source. Use 'Public' for openly accessible locations, 'Private' for restricted access.",
-			"volume": "Total storage volume of the water tank in litres (e.g. 50000 for 50,000 litres).",
+			"volume": "Total storage volume of the water tank with its unit (e.g. 50 m3 or 50000 l).",
 			"tankLocation": "Whether the tank is located above or below ground.",
 			"name": "A distinctive name for this water source, if it has one.",
 			"surveyDate": "Date when this water source was last surveyed or verified on site.",

@@ -30,6 +30,7 @@ import {
 	OPERATIONAL_STATUS_KEY,
 	OUT_OF_SERVICE_VALUE
 } from '@/helper/operationalStatus';
+import { normalizeVolume, TANK_VOLUME_KEY } from '@/helper/waterVolume';
 
 const markerEditStore = useMarkerEditStore();
 const osmAuthStore = useOsmAuthStore();
@@ -84,6 +85,7 @@ const awwaClasses = [
 	{ value: 'C', color: '#F44336' }
 ];
 const commonFlowRates = ['600 l/min', '800 l/min', '1200 l/min'];
+const commonTankVolumes = ['30 m3', '50 m3', '100 m3'];
 const commonCouplingsCounts = ['1', '2', '3'];
 const commonCouplingTypes = [
 	'Storz',
@@ -100,6 +102,14 @@ const commonCouplingDiameters = ['B;B', 'B;B;A', 'B;C;C', '75 mm', '55 mm', '65 
 
 const applySuggestion = (tag: string, value: string) => {
 	markerEditStore.editableTags[tag] = value;
+};
+
+/** Once the volume is entered, spell out its unit so the user sees what will be saved. */
+const completeTankVolume = () => {
+	const value = markerEditStore.editableTags[TANK_VOLUME_KEY];
+	if (value) {
+		markerEditStore.editableTags[TANK_VOLUME_KEY] = normalizeVolume(TANK_VOLUME_KEY, value);
+	}
 };
 
 const emergencyType = computed(() => markerEditStore.editableTags['emergency'] || 'fire_hydrant');
@@ -736,16 +746,25 @@ const login = () => {
 			<!-- Volume -->
 			<ion-item lines="none">
 				<ion-input
-					type="number"
 					fill="outline"
 					label-placement="stacked"
 					:clear-input="true"
-					:label="t('markerInfo.tags.volume') + ' (l)'"
-					v-model="markerEditStore.editableTags['water_tank:volume']"
-					placeholder="10000, 50000..."
+					:label="t('markerInfo.tags.volume')"
+					v-model="markerEditStore.editableTags[TANK_VOLUME_KEY]"
+					placeholder="50 m3, 10000 l..."
 					:helper-text="t('markerEdit.hints.volume')"
+					@ionChange="completeTankVolume"
 				></ion-input>
 			</ion-item>
+			<div class="suggestion-chips">
+				<ion-chip
+					v-for="v in commonTankVolumes"
+					:key="v"
+					:outline="markerEditStore.editableTags[TANK_VOLUME_KEY] !== v"
+					@click="applySuggestion(TANK_VOLUME_KEY, v)"
+					>{{ v }}</ion-chip
+				>
+			</div>
 
 			<!-- Location -->
 			<ion-item lines="none">

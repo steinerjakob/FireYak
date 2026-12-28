@@ -121,6 +121,7 @@ src/
 | `markerRevalidation.ts` | Pure rules for folding a marker's live OSM version into its cached row (`mergeFreshElement`: tags always, node position, areas keep center/outline; `sameTags`) |
 | `osmElement.ts` | Node vs. area (way/relation) helpers for editing: cache shape, fire-pond flag/unflag, changeset wording |
 | `tileMath.ts` | Minimal Web-Mercator slippy-tile helpers used by the tile-freshness registry |
+| `waterVolume.ts` | Unit of water volume tags (issue #138): `normalizeVolume` (written to OSM, `m3`) and `formatVolume` (shown, `m³`) unify unit spellings, read plain numbers as m³ (implausibly large ones as litres) and leave anything unknown unchanged |
 
 ### Map Handlers (`src/mapHandler/`)
 
