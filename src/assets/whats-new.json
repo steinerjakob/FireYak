@@ -12,8 +12,8 @@
 		},
 		{
 			"type": "fix",
-			"en": "On iPhone and iPad, buttons, panels and the search bar now follow the current iOS design, and buttons no longer cover the title of a water source.",
-			"de": "Auf iPhone und iPad folgen Schaltflächen, Fenster und Suchleiste jetzt dem aktuellen iOS-Design, und Schaltflächen verdecken den Titel einer Wasserentnahmestelle nicht mehr."
+			"en": "On iPhone and iPad, the app follows the current iOS design, and buttons no longer cover water source titles.",
+			"de": "Auf iPhone und iPad folgt die App dem aktuellen iOS-Design, und Schaltflächen verdecken keine Titel mehr."
 		},
 		{
 			"type": "fix",
