@@ -24,6 +24,11 @@
 			"type": "fix",
 			"en": "The zoom buttons no longer overlap the add button on small screens.",
 			"de": "Die Zoom-Schaltflächen überdecken auf kleinen Bildschirmen nicht mehr die Schaltfläche zum Hinzufügen."
+		},
+		{
+			"type": "improvement",
+			"en": "Settings are clearly grouped and use the space on tablets and large screens.",
+			"de": "Die Einstellungen sind übersichtlich gruppiert und nutzen den Platz auf Tablets und großen Bildschirmen."
 		}
 	],
 	"releases": [

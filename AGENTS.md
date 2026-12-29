@@ -297,6 +297,7 @@ npm run generate:assets
 - **Offline-First Caching**: IndexedDB caches OSM markers, offline area definitions, downloaded tiles, and the pending-edits queue (`src/mapHandler/databaseHandler.ts`, `src/offline/`). All map tile sources are served through the custom `offline://` MapLibre protocol (cache-first, online fallback). On the web build, Workbox additionally runtime-caches Protomaps/ArcGIS satellite/Mapterhorn terrain tiles and Wikimedia assets (30-day TTL) as a PWA-level fallback.
 - **Hybrid Native Integration**: Capacitor wraps the web app for iOS and Android, providing access to geolocation, screen orientation, preferences, share, filesystem, network status, and in-app review APIs.
 - **Material Design 3 Theming**: Custom MD3 CSS overrides for all Ionic components live in `src/theme/md3/`.
+- **Grouped settings pages**: The settings pages use `<ion-page class="grouped-page">` with one `<ion-list inset>` per section and its items in an `ion-item-group`, inside `.grouped-layout` (add `two-columns` for two columns from 1000px). Styles for both modes are in `src/theme/grouped-lists.scss`.
 - **Conventional Commits**: Enforced via Commitlint + Husky pre-commit hooks.
 
 ### Branch naming (REQUIRED)

@@ -1,5 +1,5 @@
 <template>
-	<ion-page>
+	<ion-page class="grouped-page">
 		<ion-header :translucent="true">
 			<ion-toolbar>
 				<ion-buttons slot="start">
@@ -32,33 +32,36 @@
 				</ion-button>
 			</div>
 
-			<ion-list v-else>
-				<ion-item
-					v-for="area in areas"
-					:key="area.id"
-					lines="full"
-					button
-					:detail="true"
-					@click="openDetail(area)"
-				>
-					<ion-icon slot="start" :icon="mapOutline"></ion-icon>
-					<ion-label>
-						<h2>{{ area.name }}</h2>
-						<p>{{ statusLine(area) }}</p>
-						<!-- Water-source data and tiles download in parallel and both count
+			<div v-else class="grouped-layout">
+				<ion-list inset>
+					<ion-item-group>
+						<ion-item
+							v-for="area in areas"
+							:key="area.id"
+							button
+							:detail="true"
+							@click="openDetail(area)"
+						>
+							<ion-icon slot="start" :icon="mapOutline"></ion-icon>
+							<ion-label>
+								<h2>{{ area.name }}</h2>
+								<p>{{ statusLine(area) }}</p>
+								<!-- Water-source data and tiles download in parallel and both count
 						     toward one determinate bar; the status line notes while the
 						     water-source read is still pending. -->
-						<ion-progress-bar
-							v-if="area.status === 'downloading' || area.status === 'refreshing'"
-							type="determinate"
-							:value="progressValue(area)"
-						></ion-progress-bar>
-					</ion-label>
-					<ion-button slot="end" fill="clear" @click.stop="openActions(area)">
-						<ion-icon slot="icon-only" :icon="ellipsisVertical"></ion-icon>
-					</ion-button>
-				</ion-item>
-			</ion-list>
+								<ion-progress-bar
+									v-if="area.status === 'downloading' || area.status === 'refreshing'"
+									type="determinate"
+									:value="progressValue(area)"
+								></ion-progress-bar>
+							</ion-label>
+							<ion-button slot="end" fill="clear" @click.stop="openActions(area)">
+								<ion-icon slot="icon-only" :icon="ellipsisVertical"></ion-icon>
+							</ion-button>
+						</ion-item>
+					</ion-item-group>
+				</ion-list>
+			</div>
 		</ion-content>
 
 		<!-- Add-area modal -->
@@ -166,6 +169,7 @@ import {
 	IonTitle,
 	IonContent,
 	IonList,
+	IonItemGroup,
 	IonItem,
 	IonLabel,
 	IonIcon,

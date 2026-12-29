@@ -40,6 +40,7 @@ import '@rdlabo/ionic-theme-ios26/dist/css/md-remove-ios-class-effect.css';
 import '@/theme/variables.scss';
 import '@/theme/md3/theme.css';
 import '@/theme/ios26-fixes.scss';
+import '@/theme/grouped-lists.scss';
 
 // Components
 import App from './App.vue';
