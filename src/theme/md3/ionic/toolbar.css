@@ -12,6 +12,19 @@
 		--padding-bottom: 0;
 	}
 
+	/* The iOS theme's dark stylesheet doesn't limit its back button glass to ios
+	   mode, so it drew a gray disc here. !important because its selector carries
+	   four :not() classes. */
+	ion-back-button {
+		--background: transparent !important;
+
+		&::part(native) {
+			border: 0 !important;
+			background-image: none !important;
+			backdrop-filter: none !important;
+		}
+	}
+
 	/* Title styling */
 	ion-toolbar ion-title {
 		font: var(--md-sys-title-large);

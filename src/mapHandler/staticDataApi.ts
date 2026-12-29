@@ -7,8 +7,8 @@
  * Overpass (`overPassApi.ts`) stays in place for single-node reads (§4.7) and
  * is untouched here.
  */
-import { deserialize } from 'flatgeobuf/lib/mjs/geojson';
-import { HttpRangeClient } from 'flatgeobuf/lib/mjs/http-reader';
+import { fromFeature } from 'flatgeobuf/lib/mjs/geojson/feature.js';
+import { HttpReader } from 'flatgeobuf/lib/mjs/http-reader.js';
 import { OverPassElement } from '@/mapHandler/overPassApi';
 import { GeoBounds } from '@/types/geo';
 import { OsmType } from '@/helper/osmRef';
@@ -219,48 +219,6 @@ function positionCount(geometry: GeoJSON.Geometry): number {
 // ---------------------------------------------------------------------------
 
 /**
- * A `flatgeobuf` range client that threads an {@link AbortSignal} through to the
- * underlying `fetch`.
- *
- * `deserialize()` takes no signal, and a bbox read is not one request but a
- * chain of them (header, index, then one batch per run of nearby features).
- * Breaking out of the consuming loop only stops *future* batches; the request
- * already in flight would keep downloading — on a large offline-area read that
- * is megabytes still arriving after the user hit Cancel. The library's own
- * `HttpRangeClient` is the seam: `BufferedHttpRangeClient` accepts either a URL
- * or a ready-made client instance (see its constructor's
- * `source: string | HttpRangeClient`), and the reader passes that same instance
- * on to every feature batch, so overriding `getRange` here makes *all* of the
- * read's I/O abortable.
- */
-class AbortableRangeClient extends HttpRangeClient {
-	private readonly signal: AbortSignal;
-
-	constructor(url: string, signal: AbortSignal) {
-		super(url, false);
-		this.signal = signal;
-	}
-
-	override async getRange(begin: number, length: number): Promise<ArrayBuffer> {
-		this.signal.throwIfAborted();
-
-		this.requestsEverMade += 1;
-		this.bytesEverRequested += length;
-
-		const headers = new Headers(this.headers);
-		headers.set('Range', `bytes=${begin}-${begin + length - 1}`);
-
-		const response = await fetch(this.url, { headers, signal: this.signal });
-		// The base client skips this check, which turns an error page into the
-		// confusing "Not a FlatGeobuf file" further up. A range read answers 206.
-		if (!response.ok) {
-			throw new Error(`Range request for ${this.url} failed with HTTP ${response.status}`);
-		}
-		return response.arrayBuffer();
-	}
-}
-
-/**
  * Fetches water-source features intersecting `bounds` from the static
  * FlatGeobuf extract via an HTTP range read, converting each to an
  * {@link OverPassElement}. Throws on network/parse failure — unlike
@@ -275,24 +233,21 @@ export async function fetchWaterSources(
 	bounds: GeoBounds,
 	signal?: AbortSignal
 ): Promise<OverPassElement[]> {
-	// `deserialize`'s typings only advertise the URL form, but the range client it
-	// builds internally accepts a prepared client just as well — see
-	// AbortableRangeClient.
-	const source = signal
-		? (new AbortableRangeClient(FGB_URL, signal) as unknown as string)
-		: FGB_URL;
+	// The reader rather than `deserialize()`: that one also bundles the library's
+	// zstd and sidecar readers, which this file doesn't need. The reader passes
+	// the signal to every range request (header, index and feature batches).
+	const reader = await HttpReader.open(FGB_URL, false, {}, signal);
 
 	const out: OverPassElement[] = [];
-	for await (const feature of deserialize(source, {
+	for await (const { id, feature: raw } of reader.selectBbox({
 		minX: bounds.west,
 		minY: bounds.south,
 		maxX: bounds.east,
 		maxY: bounds.north
 	})) {
-		// Stops the generator (and with it any further range requests) as soon as
-		// the caller gives up, even mid-batch.
+		// Features of a batch that already arrived would still be yielded.
 		signal?.throwIfAborted();
-		const element = toOverPassElement(feature as GeoJSON.Feature);
+		const element = toOverPassElement(fromFeature(id, raw, reader.header) as GeoJSON.Feature);
 		if (element) out.push(element);
 	}
 	return out;

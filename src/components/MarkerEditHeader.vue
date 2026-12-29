@@ -29,10 +29,8 @@ const closePanel = () => {
 </script>
 
 <template>
-	<!-- ios26-disabled: keep a plain sheet toolbar; the iOS 26 floating
-	     button pills are page-header chrome and look broken inside sheets -->
-	<ion-header class="ion-no-border ios26-disabled">
-		<ion-toolbar class="ios26-disabled">
+	<ion-header class="ion-no-border">
+		<ion-toolbar>
 			<ion-buttons slot="start">
 				<!-- Pond areas are never deleted: the button only removes the
 				     fire-pond information and keeps the water body. -->
@@ -46,7 +44,10 @@ const closePanel = () => {
 							: t('markerEdit.deleteDialog.title')
 					"
 				>
-					<ion-icon :icon="markerEditStore.isArea ? removeCircleOutline : trashOutline" />
+					<ion-icon
+						slot="icon-only"
+						:icon="markerEditStore.isArea ? removeCircleOutline : trashOutline"
+					/>
 				</ion-button>
 			</ion-buttons>
 
@@ -56,7 +57,7 @@ const closePanel = () => {
 
 			<ion-buttons slot="end">
 				<ion-button @click="closePanel">
-					<ion-icon :icon="close" />
+					<ion-icon slot="icon-only" :icon="close" />
 				</ion-button>
 			</ion-buttons>
 		</ion-toolbar>
@@ -77,11 +78,11 @@ ion-header {
 		border-top-right-radius: var(--border-radius);
 	}
 
+	/* ios mode inherits --border-radius from the sheet (the iOS 26 theme's
+	   30px): the sheet doesn't clip its content (overflow: visible for the
+	   floating thumbnail), so the toolbar has to round itself to match. */
 	.md {
 		--border-radius: 28px;
-	}
-	.ios {
-		--border-radius: 10px;
 	}
 }
 </style>

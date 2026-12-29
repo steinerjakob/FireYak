@@ -4,9 +4,14 @@
 		--highlight-color-invalid: var(--md-sys-error);
 		--highlight-color-focused: var(--md-sys-primary);
 	}
+}
 
-	ion-select .select-wrapper-inner {
-		justify-content: space-between;
-		width: 100%;
+/* Supporting text: Ionic takes it from --ion-text-color-step-300, which is a
+   dark tone in both palettes and unreadable in dark mode. */
+:root[mode='md'] {
+	ion-select::part(helper-text),
+	ion-input .input-bottom .helper-text,
+	ion-textarea .textarea-bottom .helper-text {
+		color: var(--md-sys-on-surface-variant);
 	}
 }

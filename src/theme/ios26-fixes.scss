@@ -1,0 +1,90 @@
+/* App-side additions on top of @rdlabo/ionic-theme-ios26.
+
+   Ionic components get their look from the theme: don't restyle them here.
+   Surfaces the theme doesn't know (our own search bar, the What's New card)
+   use the theme's own Sass recipes, so they follow it on every update. */
+
+@use '@rdlabo/ionic-theme-ios26/src/styles/utils/api';
+@use '@rdlabo/ionic-theme-ios26/src/styles/utils/glass';
+
+/* The theme offsets start-side fabs by --ios26-menu-width (360px by
+   default) to clear a split-pane menu. FireYak has no menu, so the offset
+   pushed the left fabs off-screen to the right. `initial` makes the variable
+   invalid, so the theme falls back to the safe-area inset. */
+:root[mode='ios'] ion-fab {
+	--ios26-menu-width: initial;
+}
+
+/* The theme paints its glass through --background, which color="…" replaces
+   with the solid color, so color="light" fabs lost the glass. Put the theme's
+   own value back. Only the color: the glass edge is a background-image. */
+:root[mode='ios'] ion-fab ion-fab-button.ion-color::part(native) {
+	background-color: var(--background);
+}
+
+/* Keep the primary action prominent with primary-tinted glass and a
+   contrasting icon. */
+:root[mode='ios'] ion-fab ion-fab-button[color='primary']::part(native) {
+	background-color: rgb(var(--ion-color-primary-rgb), 0.85);
+
+	/* The white glass edge washes out a dark tint. */
+	background-image: none;
+}
+
+:root[mode='ios'] ion-fab ion-fab-button[color='primary'] {
+	--color: var(--ion-color-primary-contrast);
+}
+
+/* The theme treats modals containing an ion-datetime as date picker dialogs:
+   24px corners and a transparent background color. The edit form has a date
+   field but is a sheet like the others, so undo both (step-100 is the dark
+   palette's modal background, unset in light mode). */
+:root[mode='ios'] ion-modal.marker-edit-modal.modal-sheet {
+	--border-radius: 30px;
+	--ion-background-color: var(--ion-background-color-step-100, var(--md-sys-background));
+}
+
+/* The dark palette paints list rows pure black, which shows as black blocks on
+   the lighter modal surface. */
+:root[mode='ios'] ion-modal {
+	--ion-item-background: transparent;
+}
+
+/* The theme drops the start padding of list rows in cards, because it expects
+   padded card content. Our side panels put the list right at the card's edge.
+   !important because the theme's selector carries several :not() classes. */
+:root[mode='ios'] ion-card.desktop-card ion-item {
+	--padding-start: 16px !important;
+}
+
+/* Address search: same glass as the theme's fabs and search bars. */
+:root[mode='ios'] :is(.search-bar-row, .search-results, .search-offline-hint) {
+	background-color: rgb(
+		var(--ios-theme-glass-background-rgb, var(--ios26-glass-background-rgb)),
+		0.72
+	);
+	backdrop-filter: blur(8px) saturate(250%);
+
+	@include glass.light-rim;
+	@include glass.light-shadow;
+}
+
+:root[mode='ios'].ion-palette-dark :is(.search-bar-row, .search-results, .search-offline-hint) {
+	box-shadow: none;
+
+	@include glass.dark-fill;
+	@include glass.dark-rim;
+}
+
+/* What's New is a centered card modal, which the theme leaves unstyled: give it
+   the surface and corners of the theme's alerts. */
+:root[mode='ios'] .whats-new-modal {
+	--backdrop-opacity: 0.2;
+	--border-radius: 34px;
+
+	@include api.glass-overlay-variables;
+
+	&::part(content) {
+		@include api.glass-overlay-surface;
+	}
+}

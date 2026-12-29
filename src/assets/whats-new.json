@@ -9,6 +9,21 @@
 			"type": "fix",
 			"en": "Water volumes now show the correct unit (m³ or litres), and the unit is saved when you edit a water tank.",
 			"de": "Wassermengen zeigen jetzt die richtige Einheit (m³ oder Liter), und beim Bearbeiten eines Wassertanks wird sie mitgespeichert."
+		},
+		{
+			"type": "fix",
+			"en": "On iPhone and iPad, the app follows the current iOS design, and buttons no longer cover water source titles.",
+			"de": "Auf iPhone und iPad folgt die App dem aktuellen iOS-Design, und Schaltflächen verdecken keine Titel mehr."
+		},
+		{
+			"type": "fix",
+			"en": "Help texts below input fields are readable in dark mode on Android.",
+			"de": "Hilfetexte unter Eingabefeldern sind unter Android im dunklen Design wieder lesbar."
+		},
+		{
+			"type": "fix",
+			"en": "The zoom buttons no longer overlap the add button on small screens.",
+			"de": "Die Zoom-Schaltflächen überdecken auf kleinen Bildschirmen nicht mehr die Schaltfläche zum Hinzufügen."
 		}
 	],
 	"releases": [

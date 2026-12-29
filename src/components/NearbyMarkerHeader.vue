@@ -12,13 +12,11 @@ const closePanel = () => {
 </script>
 
 <template>
-	<!-- ios26-disabled: keep a plain sheet toolbar; the iOS 26 floating
-	     button pills are page-header chrome and look broken inside sheets -->
-	<ion-header class="ion-no-border ios26-disabled">
-		<ion-toolbar class="ios26-disabled">
+	<ion-header class="ion-no-border">
+		<ion-toolbar>
 			<ion-buttons slot="start">
 				<ion-button @click="closePanel" :title="t('pumpCalculation.buttons.close')">
-					<ion-icon :icon="close" />
+					<ion-icon slot="icon-only" :icon="close" />
 				</ion-button>
 			</ion-buttons>
 			<ion-title>{{ t('nearbyMarker.title') }}</ion-title>

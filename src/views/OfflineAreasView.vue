@@ -517,7 +517,7 @@ async function confirmDownload(): Promise<void> {
 	bottom: 36px;
 	transform: translateX(-50%);
 	background: var(--ion-color-primary);
-	color: #fff;
+	color: var(--ion-color-primary-contrast);
 	font-size: 0.8rem;
 	padding: 4px 10px;
 	border-radius: 12px;
