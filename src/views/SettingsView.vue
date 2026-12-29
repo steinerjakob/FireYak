@@ -261,7 +261,7 @@ import { onMounted, onBeforeUnmount, ref } from 'vue';
 import { registerSegmentEffect } from '@rdlabo/ionic-theme-ios26';
 import { routingCache } from '@/offline/routingCache';
 import { MB, ROUTING_CACHE_MB_CHOICES } from '@/offline/routingCacheIndex';
-import { OsmWebViewOptions } from '@/services/OAuthService';
+import { OsmProfileWebViewOptions } from '@/services/OAuthService';
 
 // Liquid-glass knob animation for the theme segment (iOS 26 theme, ios mode
 // only — Ionic reflects the active mode on the <html> element).
@@ -385,7 +385,7 @@ const openOsmProfile = async () => {
 		const { InAppBrowser } = await import('@capacitor/inappbrowser');
 		await InAppBrowser.openInWebView({
 			url: OSM_ACCOUNT_URL,
-			options: OsmWebViewOptions
+			options: OsmProfileWebViewOptions
 		});
 	} else {
 		window.open(OSM_ACCOUNT_URL, '_blank');

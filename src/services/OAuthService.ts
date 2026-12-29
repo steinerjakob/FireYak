@@ -4,10 +4,19 @@ import { DefaultWebViewOptions, InAppBrowser, WebViewOptions } from '@capacitor/
  * Web view options for OpenStreetMap pages. Since @capacitor/inappbrowser 4,
  * Android isolates each web view's storage by default; the OSM profile page
  * relies on the session cookies of the OAuth login, so both opt out.
+ * The login clears old cookies first (plugin default), so another account can
+ * log in.
  */
-export const OsmWebViewOptions: WebViewOptions = {
+const OsmLoginWebViewOptions: WebViewOptions = {
 	...DefaultWebViewOptions,
 	android: { ...DefaultWebViewOptions.android, isIsolated: false }
+};
+
+/** For the OSM profile page: keeps the cookies of the login. */
+export const OsmProfileWebViewOptions: WebViewOptions = {
+	...OsmLoginWebViewOptions,
+	clearCache: false,
+	clearSessionCache: false
 };
 
 export class OAuthService {
@@ -70,7 +79,7 @@ export class OAuthService {
 			// Open OAuth provider inside the app web view
 			InAppBrowser.openInWebView({
 				url: authUrl,
-				options: OsmWebViewOptions
+				options: OsmLoginWebViewOptions
 			});
 		});
 	}

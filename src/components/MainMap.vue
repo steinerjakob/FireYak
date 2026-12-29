@@ -2335,6 +2335,15 @@ ion-fab {
 	margin-bottom: 0;
 }
 
+/* Phones in landscape: the right-hand column has no room left for the zoom
+   buttons, so they go beside it. */
+@media (height < 500px) {
+	.zoom-fab {
+		top: 50%;
+		transform: translate(-76px, -50%);
+	}
+}
+
 .location-fab {
 	/* Position above the other bottom FAB (56px FAB height + 16px spacing) */
 	margin-bottom: calc(var(--ion-safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 30px + 72px);
