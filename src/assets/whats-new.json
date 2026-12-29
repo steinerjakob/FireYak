@@ -9,6 +9,11 @@
 			"type": "fix",
 			"en": "Water volumes now show the correct unit (m³ or litres), and the unit is saved when you edit a water tank.",
 			"de": "Wassermengen zeigen jetzt die richtige Einheit (m³ oder Liter), und beim Bearbeiten eines Wassertanks wird sie mitgespeichert."
+		},
+		{
+			"type": "fix",
+			"en": "On iPhone, the buttons at the top of a water source no longer cover the end of its title.",
+			"de": "Am iPhone verdecken die Schaltflächen oben bei einer Wasserentnahmestelle nicht mehr das Ende des Titels."
 		}
 	],
 	"releases": [

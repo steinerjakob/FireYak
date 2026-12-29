@@ -8,6 +8,12 @@
 	--ios26-menu-width: initial;
 }
 
+/* Since theme 9 regular end-side fabs sit 21px from the edge, start-side ones
+   16px. Keep both columns at 16px, in line with the small zoom fabs. */
+:root[mode='ios'] ion-fab.fab-horizontal-end:not(:has(.fab-button-small)) {
+	inset-inline-end: calc(16px + var(--ios-theme-safe-area-inline-end, 0px));
+}
+
 /* The theme paints its glass through --background, which color="…" replaces
    with the solid color, so color="light" fabs lost the glass. Paint it on
    the native part, which wins over the color. */
@@ -53,10 +59,6 @@
 }
 
 :root[mode='ios'] ion-buttons.glass-pill ion-button {
-	--padding-top: 16px;
-	--padding-bottom: 16px;
-	--padding-start: 1em;
-	--padding-end: 1em;
 	margin: 0;
 	color: rgb(var(--ion-text-color-rgb, 0, 0, 0));
 	font-weight: 500;
@@ -64,4 +66,29 @@
 
 :root[mode='ios'] ion-buttons.glass-pill ion-button::part(native) {
 	min-height: 42px;
+	/* In dark mode the theme gives each button of a group its own background and
+	   border and ignores ios26-disabled there, with a selector that outranks
+	   this one. */
+	border: 0 !important;
+	background: none !important;
+}
+
+/* A group whose buttons are all hidden (add mode, pump calculation before the
+   first result) would still draw its border as a thin sliver. */
+:root[mode='ios'] ion-buttons.glass-pill:not(:has(ion-button:not([style*='display: none']))) {
+	display: none;
+}
+
+/* Three buttons (marker info) are wide enough to cover the end of the centered
+   title, so they move closer together. Set on the native part, because the
+   theme's --padding-start/-end selector outranks this one. */
+:root[mode='ios'] ion-buttons.glass-pill:has(ion-button:nth-of-type(3)) ion-button::part(native) {
+	padding-inline: 8px;
+}
+
+/* The theme gives modals containing an ion-datetime the 24px corners of a date
+   picker dialog. The edit form has a date field but is a sheet like the
+   others, so it keeps the 30px sheet corners. */
+:root[mode='ios'] ion-modal.marker-edit-modal.modal-sheet {
+	--border-radius: 30px;
 }
