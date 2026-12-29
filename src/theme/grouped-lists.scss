@@ -1,0 +1,109 @@
+/* Grouped lists for the settings pages: every section is a rounded block on a
+   plain page. ios mode gets the shape from @rdlabo/ionic-theme-ios26; md mode
+   uses the same recipe here with MD3 colors.
+
+   Markup: <ion-page class="grouped-page">, and per section
+   <ion-list inset><ion-list-header/><ion-item-group>…items…</ion-item-group></ion-list>
+   inside .grouped-layout. */
+
+@use '@rdlabo/ionic-theme-ios26/src/styles/utils/structured-list';
+
+:root[mode='md'] {
+	.grouped-page {
+		--grouped-item-background: var(--md-sys-surface-container);
+		--grouped-secondary-text: var(--md-sys-on-surface-variant);
+		--grouped-inset: 16px;
+		--grouped-radius: 16px;
+	}
+
+	.grouped-page ion-list.list-inset {
+		@include structured-list.layout(8px, 16px);
+
+		ion-list-header {
+			min-height: 0;
+
+			ion-label:not(.ion-color, .ios-theme-disabled) {
+				margin-top: 0;
+				color: var(--ion-color-primary);
+				font: var(--md-sys-title-small);
+				letter-spacing: var(--md-sys-title-small-letter-spacing);
+			}
+		}
+
+		ion-note {
+			align-self: center;
+			margin-block: 0;
+			padding-block: 0;
+			font: var(--md-sys-body-medium);
+		}
+
+		ion-toggle[slot='end'] {
+			margin-inline-start: 16px;
+		}
+	}
+}
+
+/* The page needs its own tone, or the groups don't stand out. The -rgb values
+   drive the theme's fade below the translucent header. */
+:root[mode='ios'] .grouped-page {
+	--ion-background-color: var(--md-sys-surface-container-low);
+	--ion-background-color-rgb: var(--md-sys-surface-container-low-rgb);
+	--ios-theme-content-box-shadow-rgb: var(--md-sys-surface-container-low-rgb);
+	--grouped-item-background: var(--md-sys-surface-container-lowest);
+	--grouped-secondary-text: rgb(var(--ion-text-color-rgb), 0.6);
+	--grouped-inset: 20px;
+	--grouped-radius: 28px;
+}
+
+:root[mode='ios'].ion-palette-dark .grouped-page {
+	--ion-background-color: #000;
+	--ion-background-color-rgb: 0, 0, 0;
+	--ios-theme-content-box-shadow-rgb: 0, 0, 0;
+	--grouped-item-background: var(--ion-card-background);
+}
+
+.grouped-page {
+	ion-list.list-inset ion-item-group {
+		background: var(--grouped-item-background);
+	}
+
+	ion-list.list-inset ion-item-group ion-item {
+		--background: transparent;
+	}
+
+	ion-list.list-inset ion-item-group ion-label {
+		:is(h2, h3, p) {
+			white-space: normal;
+		}
+
+		p {
+			color: var(--grouped-secondary-text);
+		}
+	}
+
+	ion-list.list-inset ion-item-group ion-note {
+		color: var(--grouped-secondary-text);
+	}
+
+	/* Help text of the last field would touch the edge of its block. */
+	ion-list.list-inset ion-input .input-bottom {
+		padding-bottom: 12px;
+	}
+}
+
+/* One readable column on phones and upright tablets. */
+.grouped-layout {
+	max-width: 680px;
+	margin-inline: auto;
+	padding-block: 8px 16px;
+}
+
+/* Two columns on tablets in landscape and larger screens. */
+@media (width >= 1000px) {
+	.grouped-layout.two-columns {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		align-items: start;
+		max-width: 1200px;
+	}
+}

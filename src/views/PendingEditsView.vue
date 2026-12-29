@@ -1,5 +1,5 @@
 <template>
-	<ion-page>
+	<ion-page class="grouped-page">
 		<ion-header :translucent="true">
 			<ion-toolbar>
 				<ion-buttons slot="start">
@@ -28,100 +28,101 @@
 				<p>{{ $t('pendingEdits.empty.description') }}</p>
 			</div>
 
-			<ion-list v-else>
-				<template v-for="edit in edits" :key="edit.localId">
-					<ion-item lines="full">
-						<img slot="start" :src="iconFor(edit)" class="type-icon" alt="" />
-						<ion-label>
-							<h2>{{ titleFor(edit) }}</h2>
-							<p>{{ actionLabel(edit) }} · {{ tagSummary(edit) }}</p>
-							<p v-if="edit.status === 'error' && edit.errorMessage" class="error-line">
-								{{ edit.errorMessage }}
-							</p>
-						</ion-label>
-						<ion-chip slot="end" :color="statusColor(edit.status)" class="status-chip">
-							{{ $t(`pendingEdits.status.${edit.status}`) }}
-						</ion-chip>
-					</ion-item>
-
-					<!-- Error actions -->
-					<ion-item
-						v-if="edit.status === 'error'"
-						:key="`err-${edit.localId}`"
-						lines="full"
-						class="actions-row"
-					>
-						<ion-button
-							slot="start"
-							size="small"
-							fill="clear"
-							:disabled="!isOnline"
-							@click="store.retry(edit.localId as number)"
-						>
-							<ion-icon slot="start" :icon="refreshOutline"></ion-icon>
-							{{ $t('pendingEdits.actions.retry') }}
-						</ion-button>
-						<ion-button
-							slot="end"
-							size="small"
-							fill="clear"
-							color="danger"
-							@click="confirmDiscard(edit)"
-						>
-							<ion-icon slot="start" :icon="trashOutline"></ion-icon>
-							{{ $t('pendingEdits.actions.discard') }}
-						</ion-button>
-					</ion-item>
-
-					<!-- Conflict: comparison + resolution -->
-					<div v-if="edit.status === 'conflict'" :key="`conf-${edit.localId}`" class="conflict-box">
-						<div class="conflict-cols">
-							<div class="conflict-col">
-								<h4>{{ $t('pendingEdits.conflict.mine') }}</h4>
-								<ul>
-									<li v-for="(v, k) in edit.tags" :key="k">
-										<span class="tag-key">{{ k }}</span
-										>: {{ v }}
-									</li>
-								</ul>
-							</div>
-							<div class="conflict-col">
-								<h4>{{ $t('pendingEdits.conflict.server') }}</h4>
-								<p v-if="serverTagsLoading[edit.localId as number]" class="muted">
-									{{ $t('pendingEdits.conflict.loading') }}
+			<div v-else class="grouped-layout">
+				<ion-list inset>
+					<!-- One block per edit, with its error or conflict actions -->
+					<ion-item-group v-for="edit in edits" :key="edit.localId">
+						<ion-item>
+							<img slot="start" :src="iconFor(edit)" class="type-icon" alt="" />
+							<ion-label>
+								<h2>{{ titleFor(edit) }}</h2>
+								<p>{{ actionLabel(edit) }} · {{ tagSummary(edit) }}</p>
+								<p v-if="edit.status === 'error' && edit.errorMessage" class="error-line">
+									{{ edit.errorMessage }}
 								</p>
-								<p v-else-if="serverTags[edit.localId as number] === null" class="muted">
-									{{ $t('pendingEdits.conflict.serverMissing') }}
-								</p>
-								<ul v-else>
-									<li v-for="(v, k) in serverTags[edit.localId as number] || {}" :key="k">
-										<span class="tag-key">{{ k }}</span
-										>: {{ v }}
-									</li>
-								</ul>
-							</div>
-						</div>
-						<div class="conflict-actions">
+							</ion-label>
+							<ion-chip slot="end" :color="statusColor(edit.status)" class="status-chip">
+								{{ $t(`pendingEdits.status.${edit.status}`) }}
+							</ion-chip>
+						</ion-item>
+
+						<!-- Error actions -->
+						<ion-item v-if="edit.status === 'error'" class="actions-row">
 							<ion-button
+								slot="start"
 								size="small"
+								fill="clear"
 								:disabled="!isOnline"
-								@click="store.applyMine(edit.localId as number)"
+								@click="store.retry(edit.localId as number)"
 							>
-								{{ $t('pendingEdits.conflict.applyMine') }}
+								<ion-icon slot="start" :icon="refreshOutline"></ion-icon>
+								{{ $t('pendingEdits.actions.retry') }}
 							</ion-button>
-							<ion-button size="small" fill="outline" color="danger" @click="confirmDiscard(edit)">
-								{{ $t('pendingEdits.conflict.discard') }}
+							<ion-button
+								slot="end"
+								size="small"
+								fill="clear"
+								color="danger"
+								@click="confirmDiscard(edit)"
+							>
+								<ion-icon slot="start" :icon="trashOutline"></ion-icon>
+								{{ $t('pendingEdits.actions.discard') }}
 							</ion-button>
-						</div>
-					</div>
-				</template>
-			</ion-list>
+						</ion-item>
 
-			<div v-if="edits.length" class="sync-footer">
-				<ion-button expand="block" :disabled="!isOnline" @click="syncNow()">
-					<ion-icon slot="start" :icon="cloudUploadOutline"></ion-icon>
-					{{ $t('pendingEdits.actions.syncNow') }}
-				</ion-button>
+						<!-- Conflict: comparison + resolution -->
+						<div v-if="edit.status === 'conflict'" class="conflict-box">
+							<div class="conflict-cols">
+								<div class="conflict-col">
+									<h4>{{ $t('pendingEdits.conflict.mine') }}</h4>
+									<ul>
+										<li v-for="(v, k) in edit.tags" :key="k">
+											<span class="tag-key">{{ k }}</span>: {{ v }}
+										</li>
+									</ul>
+								</div>
+								<div class="conflict-col">
+									<h4>{{ $t('pendingEdits.conflict.server') }}</h4>
+									<p v-if="serverTagsLoading[edit.localId as number]" class="muted">
+										{{ $t('pendingEdits.conflict.loading') }}
+									</p>
+									<p v-else-if="serverTags[edit.localId as number] === null" class="muted">
+										{{ $t('pendingEdits.conflict.serverMissing') }}
+									</p>
+									<ul v-else>
+										<li v-for="(v, k) in serverTags[edit.localId as number] || {}" :key="k">
+											<span class="tag-key">{{ k }}</span>: {{ v }}
+										</li>
+									</ul>
+								</div>
+							</div>
+							<div class="conflict-actions">
+								<ion-button
+									size="small"
+									:disabled="!isOnline"
+									@click="store.applyMine(edit.localId as number)"
+								>
+									{{ $t('pendingEdits.conflict.applyMine') }}
+								</ion-button>
+								<ion-button
+									size="small"
+									fill="outline"
+									color="danger"
+									@click="confirmDiscard(edit)"
+								>
+									{{ $t('pendingEdits.conflict.discard') }}
+								</ion-button>
+							</div>
+						</div>
+					</ion-item-group>
+				</ion-list>
+
+				<div class="sync-footer">
+					<ion-button expand="block" :disabled="!isOnline" @click="syncNow()">
+						<ion-icon slot="start" :icon="cloudUploadOutline"></ion-icon>
+						{{ $t('pendingEdits.actions.syncNow') }}
+					</ion-button>
+				</div>
 			</div>
 		</ion-content>
 	</ion-page>
@@ -139,6 +140,7 @@ import {
 	IonTitle,
 	IonContent,
 	IonList,
+	IonItemGroup,
 	IonItem,
 	IonLabel,
 	IonIcon,
@@ -327,7 +329,7 @@ async function confirmDiscard(edit: PendingEdit): Promise<void> {
 	height: 22px;
 }
 
-.error-line {
+.grouped-page .error-line {
 	color: var(--ion-color-danger);
 	white-space: normal;
 }
@@ -339,7 +341,6 @@ async function confirmDiscard(edit: PendingEdit): Promise<void> {
 
 .conflict-box {
 	padding: 8px 16px 16px;
-	background: var(--ion-color-light);
 }
 
 .conflict-cols {
@@ -385,6 +386,6 @@ async function confirmDiscard(edit: PendingEdit): Promise<void> {
 }
 
 .sync-footer {
-	padding: 16px;
+	padding: 16px var(--grouped-inset);
 }
 </style>

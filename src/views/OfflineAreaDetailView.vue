@@ -1,5 +1,5 @@
 <template>
-	<ion-page>
+	<ion-page class="grouped-page">
 		<ion-header :translucent="true">
 			<ion-toolbar>
 				<ion-buttons slot="start">
@@ -10,120 +10,133 @@
 		</ion-header>
 
 		<ion-content :fullscreen="true">
-			<template v-if="area">
+			<div v-if="area" class="grouped-layout two-columns">
 				<!-- Read-only coverage map: offline://-served so it renders without a
 				     connection inside a downloaded region. -->
 				<div ref="mapContainer" class="coverage-map"></div>
 
-				<ion-list>
-					<ion-item lines="full">
-						<ion-label>
-							<p>{{ statusLine(area) }}</p>
-							<ion-progress-bar
-								v-if="busy"
-								type="determinate"
-								:value="progressValue(area)"
-							></ion-progress-bar>
-						</ion-label>
-					</ion-item>
-					<ion-item>
-						<ion-label>{{ $t('offlineAreas.detail.waterSources') }}</ion-label>
-						<ion-note slot="end">{{ formatCount(area.nodeCount) }}</ion-note>
-					</ion-item>
-					<ion-item>
-						<ion-label>{{ $t('offlineAreas.detail.mapTiles') }}</ion-label>
-						<ion-note slot="end">{{ formatCount(area.tileCount) }}</ion-note>
-					</ion-item>
-					<ion-item>
-						<ion-label>{{ $t('offlineAreas.detail.storage') }}</ion-label>
-						<ion-note slot="end">{{ formatBytes(area.sizeBytes, locale) }}</ion-note>
-					</ion-item>
-					<ion-item>
-						<ion-label>{{ $t('offlineAreas.detail.created') }}</ion-label>
-						<ion-note slot="end">{{ formatDate(area.createdAt) }}</ion-note>
-					</ion-item>
-					<ion-item lines="full">
-						<ion-label>{{ $t('offlineAreas.detail.lastRefreshed') }}</ion-label>
-						<ion-note slot="end">
-							{{
-								area.lastRefreshedAt
-									? formatDate(area.lastRefreshedAt)
-									: $t('offlineAreas.detail.neverRefreshed')
-							}}
-						</ion-note>
-					</ion-item>
-				</ion-list>
+				<div>
+					<ion-list inset>
+						<ion-item-group>
+							<ion-item>
+								<ion-label>
+									<p>{{ statusLine(area) }}</p>
+									<ion-progress-bar
+										v-if="busy"
+										type="determinate"
+										:value="progressValue(area)"
+									></ion-progress-bar>
+								</ion-label>
+							</ion-item>
+							<ion-item>
+								<ion-label>{{ $t('offlineAreas.detail.waterSources') }}</ion-label>
+								<ion-note slot="end">{{ formatCount(area.nodeCount) }}</ion-note>
+							</ion-item>
+							<ion-item>
+								<ion-label>{{ $t('offlineAreas.detail.mapTiles') }}</ion-label>
+								<ion-note slot="end">{{ formatCount(area.tileCount) }}</ion-note>
+							</ion-item>
+							<ion-item>
+								<ion-label>{{ $t('offlineAreas.detail.storage') }}</ion-label>
+								<ion-note slot="end">{{ formatBytes(area.sizeBytes, locale) }}</ion-note>
+							</ion-item>
+							<ion-item>
+								<ion-label>{{ $t('offlineAreas.detail.created') }}</ion-label>
+								<ion-note slot="end">{{ formatDate(area.createdAt) }}</ion-note>
+							</ion-item>
+							<ion-item>
+								<ion-label>{{ $t('offlineAreas.detail.lastRefreshed') }}</ion-label>
+								<ion-note slot="end">
+									{{
+										area.lastRefreshedAt
+											? formatDate(area.lastRefreshedAt)
+											: $t('offlineAreas.detail.neverRefreshed')
+									}}
+								</ion-note>
+							</ion-item>
+						</ion-item-group>
+					</ion-list>
 
-				<ion-list>
-					<ion-list-header>
-						<ion-label>{{ $t('offlineAreas.detail.downloadSettings') }}</ion-label>
-					</ion-list-header>
-					<!-- Removal-only escape hatch for legacy areas: satellite bulk download
+					<ion-list inset>
+						<ion-list-header>
+							<ion-label>{{ $t('offlineAreas.detail.downloadSettings') }}</ion-label>
+						</ion-list-header>
+						<ion-item-group>
+							<!-- Removal-only escape hatch for legacy areas: satellite bulk download
 					     is no longer offered (Esri's terms don't permit offline storage of
 					     World Imagery tiles), but areas that already hold satellite tiles
 					     can still free them. -->
-					<ion-item v-if="area.includeSatellite" :key="`satellite-${settingsVersion}`">
-						<ion-label>
-							<h3>{{ $t('offlineAreas.add.includeSatellite') }}</h3>
-						</ion-label>
-						<ion-toggle
-							slot="end"
-							:checked="area.includeSatellite"
-							:disabled="sourceToggleDisabled('includeSatellite')"
-							@ion-change="onSourceToggle('includeSatellite', $event.detail.checked)"
-						></ion-toggle>
-					</ion-item>
-					<ion-item :key="`terrain-${settingsVersion}`">
-						<ion-label>
-							<h3>{{ $t('offlineAreas.add.includeTerrain') }}</h3>
-							<p class="wrap-note">{{ $t('offlineAreas.add.includeTerrainHint') }}</p>
-							<p v-if="!area.includeTerrain" class="wrap-note">
-								{{ additionalDownloadLine('terrain') }}
-							</p>
-						</ion-label>
-						<ion-toggle
-							slot="end"
-							:checked="area.includeTerrain"
-							:disabled="sourceToggleDisabled('includeTerrain')"
-							@ion-change="onSourceToggle('includeTerrain', $event.detail.checked)"
-						></ion-toggle>
-					</ion-item>
-					<ion-item lines="full">
-						<ion-label>
-							<h3>{{ $t('offlineAreas.add.autoRefresh') }}</h3>
-							<p class="wrap-note">{{ $t('offlineAreas.add.autoRefreshHint') }}</p>
-						</ion-label>
-						<ion-toggle
-							slot="end"
-							:checked="area.autoRefreshOnWifi"
-							@ion-change="onAutoRefreshToggle($event.detail.checked)"
-						></ion-toggle>
-					</ion-item>
-				</ion-list>
+							<ion-item v-if="area.includeSatellite" :key="`satellite-${settingsVersion}`">
+								<ion-label>
+									<h3>{{ $t('offlineAreas.add.includeSatellite') }}</h3>
+								</ion-label>
+								<ion-toggle
+									slot="end"
+									:checked="area.includeSatellite"
+									:disabled="sourceToggleDisabled('includeSatellite')"
+									@ion-change="onSourceToggle('includeSatellite', $event.detail.checked)"
+								></ion-toggle>
+							</ion-item>
+							<ion-item :key="`terrain-${settingsVersion}`">
+								<ion-label>
+									<h3>{{ $t('offlineAreas.add.includeTerrain') }}</h3>
+									<p class="wrap-note">{{ $t('offlineAreas.add.includeTerrainHint') }}</p>
+									<p v-if="!area.includeTerrain" class="wrap-note">
+										{{ additionalDownloadLine('terrain') }}
+									</p>
+								</ion-label>
+								<ion-toggle
+									slot="end"
+									:checked="area.includeTerrain"
+									:disabled="sourceToggleDisabled('includeTerrain')"
+									@ion-change="onSourceToggle('includeTerrain', $event.detail.checked)"
+								></ion-toggle>
+							</ion-item>
+							<ion-item>
+								<ion-label>
+									<h3>{{ $t('offlineAreas.add.autoRefresh') }}</h3>
+									<p class="wrap-note">{{ $t('offlineAreas.add.autoRefreshHint') }}</p>
+								</ion-label>
+								<ion-toggle
+									slot="end"
+									:checked="area.autoRefreshOnWifi"
+									@ion-change="onAutoRefreshToggle($event.detail.checked)"
+								></ion-toggle>
+							</ion-item>
+						</ion-item-group>
+					</ion-list>
 
-				<ion-list>
-					<ion-item v-if="busy" button :detail="false" @click="onCancel">
-						<ion-icon slot="start" :icon="closeCircleOutline" color="danger"></ion-icon>
-						<ion-label color="danger">{{ $t('offlineAreas.actions.cancel') }}</ion-label>
-					</ion-item>
-					<ion-item v-if="area.status === 'error' && !busy" button :detail="false" @click="onRetry">
-						<ion-icon slot="start" :icon="refreshOutline"></ion-icon>
-						<ion-label>{{ $t('offlineAreas.actions.retry') }}</ion-label>
-					</ion-item>
-					<ion-item button :detail="false" :disabled="!isOnline || busy" @click="onRefresh">
-						<ion-icon slot="start" :icon="refreshOutline"></ion-icon>
-						<ion-label>{{ $t('offlineAreas.actions.refresh') }}</ion-label>
-					</ion-item>
-					<ion-item button :detail="false" @click="promptRename(area)">
-						<ion-icon slot="start" :icon="createOutline"></ion-icon>
-						<ion-label>{{ $t('offlineAreas.actions.rename') }}</ion-label>
-					</ion-item>
-					<ion-item button :detail="false" lines="full" @click="onDelete">
-						<ion-icon slot="start" :icon="trashOutline" color="danger"></ion-icon>
-						<ion-label color="danger">{{ $t('offlineAreas.actions.delete') }}</ion-label>
-					</ion-item>
-				</ion-list>
-			</template>
+					<ion-list inset>
+						<ion-item-group>
+							<ion-item v-if="busy" button :detail="false" @click="onCancel">
+								<ion-icon slot="start" :icon="closeCircleOutline" color="danger"></ion-icon>
+								<ion-label color="danger">{{ $t('offlineAreas.actions.cancel') }}</ion-label>
+							</ion-item>
+							<ion-item
+								v-if="area.status === 'error' && !busy"
+								button
+								:detail="false"
+								@click="onRetry"
+							>
+								<ion-icon slot="start" :icon="refreshOutline"></ion-icon>
+								<ion-label>{{ $t('offlineAreas.actions.retry') }}</ion-label>
+							</ion-item>
+							<ion-item button :detail="false" :disabled="!isOnline || busy" @click="onRefresh">
+								<ion-icon slot="start" :icon="refreshOutline"></ion-icon>
+								<ion-label>{{ $t('offlineAreas.actions.refresh') }}</ion-label>
+							</ion-item>
+							<ion-item button :detail="false" @click="promptRename(area)">
+								<ion-icon slot="start" :icon="createOutline"></ion-icon>
+								<ion-label>{{ $t('offlineAreas.actions.rename') }}</ion-label>
+							</ion-item>
+							<ion-item button :detail="false" @click="onDelete">
+								<ion-icon slot="start" :icon="trashOutline" color="danger"></ion-icon>
+								<ion-label color="danger">{{ $t('offlineAreas.actions.delete') }}</ion-label>
+							</ion-item>
+						</ion-item-group>
+					</ion-list>
+				</div>
+			</div>
 		</ion-content>
 	</ion-page>
 </template>
@@ -139,6 +152,7 @@ import {
 	IonTitle,
 	IonContent,
 	IonList,
+	IonItemGroup,
 	IonListHeader,
 	IonItem,
 	IonLabel,
@@ -419,9 +433,20 @@ function onDelete(): void {
 
 <style scoped>
 .coverage-map {
-	width: 100%;
 	height: 40vh;
 	min-height: 240px;
+	margin: 16px var(--grouped-inset);
+	border-radius: var(--grouped-radius);
+	overflow: hidden;
+}
+
+/* Beside the lists instead of above them: keep it in view while they scroll. */
+@media (width >= 1000px) {
+	.coverage-map {
+		position: sticky;
+		top: 16px;
+		height: 60vh;
+	}
 }
 
 .wrap-note {

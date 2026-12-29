@@ -1,5 +1,5 @@
 <template>
-	<ion-page>
+	<ion-page class="grouped-page">
 		<ion-header :translucent="true">
 			<ion-toolbar>
 				<ion-buttons slot="start">
@@ -9,207 +9,235 @@
 			</ion-toolbar>
 		</ion-header>
 		<ion-content :fullscreen="true">
-			<ion-list>
-				<!-- Appearance Section -->
-				<ion-list-header>
-					<ion-label>{{ $t('settings.appearance.title') }}</ion-label>
-				</ion-list-header>
+			<div class="grouped-layout two-columns">
+				<div>
+					<!-- Appearance Section -->
+					<ion-list inset>
+						<ion-list-header>
+							<ion-label>{{ $t('settings.appearance.title') }}</ion-label>
+						</ion-list-header>
+						<ion-item-group>
+							<ion-item>
+								<ion-segment
+									ref="themeSegment"
+									:value="theme"
+									@ion-change="onThemeChange($event)"
+									style="padding-left: 8px; padding-right: 8px"
+								>
+									<ion-segment-button value="light">
+										<ion-label>{{ $t('settings.appearance.theme.light') }}</ion-label>
+									</ion-segment-button>
+									<ion-segment-button value="dark">
+										<ion-label>{{ $t('settings.appearance.theme.dark') }}</ion-label>
+									</ion-segment-button>
+									<ion-segment-button value="auto">
+										<ion-label>{{ $t('settings.appearance.theme.auto') }}</ion-label>
+									</ion-segment-button>
+								</ion-segment>
+							</ion-item>
+						</ion-item-group>
+					</ion-list>
 
-				<ion-item>
-					<ion-segment
-						ref="themeSegment"
-						:value="theme"
-						@ion-change="onThemeChange($event)"
-						style="padding-left: 8px; padding-right: 8px"
-					>
-						<ion-segment-button value="light">
-							<ion-label>{{ $t('settings.appearance.theme.light') }}</ion-label>
-						</ion-segment-button>
-						<ion-segment-button value="dark">
-							<ion-label>{{ $t('settings.appearance.theme.dark') }}</ion-label>
-						</ion-segment-button>
-						<ion-segment-button value="auto">
-							<ion-label>{{ $t('settings.appearance.theme.auto') }}</ion-label>
-						</ion-segment-button>
-					</ion-segment>
-				</ion-item>
+					<!-- Map Section -->
+					<ion-list inset>
+						<ion-list-header>
+							<ion-label>{{ $t('settings.map.title') }}</ion-label>
+						</ion-list-header>
+						<ion-item-group>
+							<ion-item>
+								<ion-label>{{ $t('settings.map.showZoomButtons') }}</ion-label>
+								<ion-toggle
+									slot="end"
+									:checked="showZoomButtons"
+									@ion-change="onShowZoomButtonsChange($event)"
+								></ion-toggle>
+							</ion-item>
 
-				<!-- Map Section -->
-				<ion-list-header>
-					<ion-label>{{ $t('settings.map.title') }}</ion-label>
-				</ion-list-header>
+							<ion-item>
+								<ion-label>
+									<h2>{{ $t('settings.map.showPathToMarker.label') }}</h2>
+									<p>{{ $t('settings.map.showPathToMarker.description') }}</p>
+								</ion-label>
+								<ion-toggle
+									slot="end"
+									:checked="showPathToMarker"
+									@ion-change="onShowPathToMarkerChange($event)"
+								></ion-toggle>
+							</ion-item>
 
-				<ion-item>
-					<ion-label>{{ $t('settings.map.showZoomButtons') }}</ion-label>
-					<ion-toggle
-						slot="end"
-						:checked="showZoomButtons"
-						@ion-change="onShowZoomButtonsChange($event)"
-					></ion-toggle>
-				</ion-item>
+							<ion-item>
+								<ion-label>
+									<h2>{{ $t('settings.map.clampToRoads.label') }}</h2>
+									<p>{{ $t('settings.map.clampToRoads.description') }}</p>
+								</ion-label>
+								<ion-toggle
+									slot="end"
+									:checked="clampHosesToRoads"
+									@ion-change="onClampToRoadsChange($event)"
+								></ion-toggle>
+							</ion-item>
+						</ion-item-group>
+					</ion-list>
 
-				<ion-item>
-					<ion-label>
-						<h2>{{ $t('settings.map.showPathToMarker.label') }}</h2>
-						<p>{{ $t('settings.map.showPathToMarker.description') }}</p>
-					</ion-label>
-					<ion-toggle
-						slot="end"
-						:checked="showPathToMarker"
-						@ion-change="onShowPathToMarkerChange($event)"
-					></ion-toggle>
-				</ion-item>
+					<!-- Pump calculation Section -->
+					<ion-list inset>
+						<ion-list-header>
+							<ion-label>{{ $t('settings.pumpCalculation.title') }}</ion-label>
+						</ion-list-header>
+						<ion-item-group>
+							<ion-item>
+								<ion-input
+									:label="$t('settings.pumpCalculation.hoseLength')"
+									label-placement="stacked"
+									type="number"
+									inputmode="decimal"
+									:value="pumpCalculationStore.tubeLength"
+									@ion-change="onHoseLengthChange($event)"
+								></ion-input>
+							</ion-item>
 
-				<ion-item>
-					<ion-label>
-						<h2>{{ $t('settings.map.clampToRoads.label') }}</h2>
-						<p>{{ $t('settings.map.clampToRoads.description') }}</p>
-					</ion-label>
-					<ion-toggle
-						slot="end"
-						:checked="clampHosesToRoads"
-						@ion-change="onClampToRoadsChange($event)"
-					></ion-toggle>
-				</ion-item>
+							<ion-item>
+								<ion-input
+									:label="$t('settings.pumpCalculation.hoseDiameter')"
+									label-placement="stacked"
+									type="number"
+									inputmode="decimal"
+									:value="pumpCalculationStore.tubeDiameter"
+									@ion-change="onHoseDiameterChange($event)"
+								></ion-input>
+							</ion-item>
 
-				<!-- Pump calculation Section -->
-				<ion-list-header>
-					<ion-label>{{ $t('settings.pumpCalculation.title') }}</ion-label>
-				</ion-list-header>
+							<ion-item>
+								<ion-input
+									:label="$t('settings.pumpCalculation.hoseName')"
+									label-placement="stacked"
+									type="text"
+									:maxlength="8"
+									:value="pumpCalculationStore.hoseName"
+									@ion-change="onHoseNameChange($event)"
+								></ion-input>
+							</ion-item>
 
-				<ion-item>
-					<ion-input
-						:label="$t('settings.pumpCalculation.hoseLength')"
-						label-placement="stacked"
-						type="number"
-						inputmode="decimal"
-						:value="pumpCalculationStore.tubeLength"
-						@ion-change="onHoseLengthChange($event)"
-					></ion-input>
-				</ion-item>
+							<ion-item>
+								<ion-input
+									:label="$t('settings.pumpCalculation.maxHosePressure')"
+									:helper-text="$t('settings.pumpCalculation.maxHosePressureHelp')"
+									label-placement="stacked"
+									type="number"
+									inputmode="decimal"
+									:value="pumpCalculationStore.maxHosePressure"
+									@ion-change="onMaxHosePressureChange($event)"
+								></ion-input>
+							</ion-item>
+						</ion-item-group>
+					</ion-list>
+				</div>
+				<div>
+					<!-- Offline Section -->
+					<ion-list inset>
+						<ion-list-header>
+							<ion-label>{{ $t('settings.offline.title') }}</ion-label>
+						</ion-list-header>
+						<ion-item-group>
+							<ion-item button detail router-link="/settings/offline-areas">
+								<ion-icon slot="start" :icon="cloudDownloadOutline"></ion-icon>
+								<ion-label>{{ $t('settings.offline.offlineAreas') }}</ion-label>
+							</ion-item>
 
-				<ion-item>
-					<ion-input
-						:label="$t('settings.pumpCalculation.hoseDiameter')"
-						label-placement="stacked"
-						type="number"
-						inputmode="decimal"
-						:value="pumpCalculationStore.tubeDiameter"
-						@ion-change="onHoseDiameterChange($event)"
-					></ion-input>
-				</ion-item>
+							<ion-item>
+								<ion-select
+									:label="$t('settings.offline.routingCache.label')"
+									label-placement="stacked"
+									interface="popover"
+									:value="routingCacheMb"
+									@ion-change="onRoutingCacheMbChange($event)"
+								>
+									<ion-select-option v-for="mb in ROUTING_CACHE_MB_CHOICES" :key="mb" :value="mb">
+										{{ mb }} MB
+									</ion-select-option>
+								</ion-select>
+							</ion-item>
+							<ion-item>
+								<ion-label class="ion-text-wrap">
+									<p>
+										{{
+											$t('settings.offline.routingCache.description', {
+												used: routingCacheUsedMb
+											})
+										}}
+									</p>
+								</ion-label>
+								<ion-button
+									slot="end"
+									fill="clear"
+									:disabled="routingCacheUsedMb === '0'"
+									@click="clearRoutingCache"
+								>
+									{{ $t('settings.offline.routingCache.clear') }}
+								</ion-button>
+							</ion-item>
 
-				<ion-item>
-					<ion-input
-						:label="$t('settings.pumpCalculation.hoseName')"
-						label-placement="stacked"
-						type="text"
-						:maxlength="8"
-						:value="pumpCalculationStore.hoseName"
-						@ion-change="onHoseNameChange($event)"
-					></ion-input>
-				</ion-item>
+							<ion-item button detail router-link="/settings/pending-edits">
+								<ion-icon slot="start" :icon="cloudUploadOutline"></ion-icon>
+								<ion-label>{{ $t('settings.offline.pendingEdits') }}</ion-label>
+								<ion-badge v-if="pendingCount > 0" slot="end" color="warning">
+									{{ pendingCount }}
+								</ion-badge>
+							</ion-item>
+						</ion-item-group>
+					</ion-list>
 
-				<ion-item>
-					<ion-input
-						:label="$t('settings.pumpCalculation.maxHosePressure')"
-						:helper-text="$t('settings.pumpCalculation.maxHosePressureHelp')"
-						label-placement="stacked"
-						type="number"
-						inputmode="decimal"
-						:value="pumpCalculationStore.maxHosePressure"
-						@ion-change="onMaxHosePressureChange($event)"
-					></ion-input>
-				</ion-item>
+					<!-- Account Section -->
+					<ion-list inset>
+						<ion-list-header>
+							<ion-label>{{ $t('settings.account.title') }}</ion-label>
+						</ion-list-header>
+						<ion-item-group>
+							<ion-item v-if="osmAuthStore.isAuthenticated">
+								<ion-label>
+									<h2>{{ $t('settings.account.osmAccount') }}</h2>
+									<p>
+										{{
+											$t('settings.account.loggedInAs', { name: osmAuthStore.user?.display_name })
+										}}
+									</p>
+								</ion-label>
+							</ion-item>
 
-				<!-- Offline Section -->
-				<ion-list-header>
-					<ion-label>{{ $t('settings.offline.title') }}</ion-label>
-				</ion-list-header>
+							<ion-item
+								v-if="osmAuthStore.isAuthenticated"
+								button
+								:detail="false"
+								@click="openOsmProfile()"
+							>
+								<ion-icon slot="start" :icon="openOutline"></ion-icon>
+								<ion-label>{{ $t('settings.account.manageAccount') }}</ion-label>
+							</ion-item>
+							<ion-item
+								v-if="osmAuthStore.isAuthenticated"
+								button
+								:detail="false"
+								@click="osmAuthStore.logout()"
+							>
+								<ion-icon slot="start" :icon="logOutOutline" color="danger"></ion-icon>
+								<ion-label color="danger">{{ $t('markerEdit.buttons.logout') }}</ion-label>
+							</ion-item>
 
-				<ion-item button detail router-link="/settings/offline-areas">
-					<ion-icon slot="start" :icon="cloudDownloadOutline"></ion-icon>
-					<ion-label>{{ $t('settings.offline.offlineAreas') }}</ion-label>
-				</ion-item>
-
-				<ion-item>
-					<ion-select
-						:label="$t('settings.offline.routingCache.label')"
-						label-placement="stacked"
-						interface="popover"
-						:value="routingCacheMb"
-						@ion-change="onRoutingCacheMbChange($event)"
-					>
-						<ion-select-option v-for="mb in ROUTING_CACHE_MB_CHOICES" :key="mb" :value="mb">
-							{{ mb }} MB
-						</ion-select-option>
-					</ion-select>
-				</ion-item>
-				<ion-item lines="full">
-					<ion-label class="ion-text-wrap">
-						<p>
-							{{
-								$t('settings.offline.routingCache.description', {
-									used: routingCacheUsedMb
-								})
-							}}
-						</p>
-					</ion-label>
-					<ion-button
-						slot="end"
-						fill="clear"
-						:disabled="routingCacheUsedMb === '0'"
-						@click="clearRoutingCache"
-					>
-						{{ $t('settings.offline.routingCache.clear') }}
-					</ion-button>
-				</ion-item>
-
-				<ion-item button detail router-link="/settings/pending-edits">
-					<ion-icon slot="start" :icon="cloudUploadOutline"></ion-icon>
-					<ion-label>{{ $t('settings.offline.pendingEdits') }}</ion-label>
-					<ion-badge v-if="pendingCount > 0" slot="end" color="warning">
-						{{ pendingCount }}
-					</ion-badge>
-				</ion-item>
-
-				<!-- Account Section -->
-				<ion-list-header>
-					<ion-label>{{ $t('settings.account.title') }}</ion-label>
-				</ion-list-header>
-
-				<ion-item v-if="osmAuthStore.isAuthenticated" lines="none">
-					<ion-label>
-						<h2>{{ $t('settings.account.osmAccount') }}</h2>
-						<p>
-							{{ $t('settings.account.loggedInAs', { name: osmAuthStore.user?.display_name }) }}
-						</p>
-					</ion-label>
-				</ion-item>
-
-				<ion-item v-if="osmAuthStore.isAuthenticated" lines="none">
-					<ion-button fill="solid" @click="openOsmProfile()">
-						<ion-icon slot="start" :icon="openOutline"></ion-icon>
-						{{ $t('settings.account.manageAccount') }}
-					</ion-button>
-					<ion-button slot="end" fill="outline" @click="osmAuthStore.logout()">
-						<ion-icon slot="start" :icon="logOutOutline"></ion-icon>
-						{{ $t('markerEdit.buttons.logout') }}
-					</ion-button>
-				</ion-item>
-
-				<ion-item v-else lines="none">
-					<ion-label>
-						<p>{{ $t('settings.account.loginDescription') }}</p>
-					</ion-label>
-				</ion-item>
-				<ion-item v-if="!osmAuthStore.isAuthenticated" lines="none">
-					<ion-button expand="block" @click="osmAuthStore.login()">
-						<ion-icon slot="start" :icon="logInOutline"></ion-icon>
-						{{ $t('markerEdit.buttons.login') }}
-					</ion-button>
-				</ion-item>
-			</ion-list>
+							<ion-item v-if="!osmAuthStore.isAuthenticated" lines="none">
+								<ion-label>
+									<p>{{ $t('settings.account.loginDescription') }}</p>
+								</ion-label>
+							</ion-item>
+							<ion-item v-if="!osmAuthStore.isAuthenticated" lines="none">
+								<ion-button expand="block" @click="osmAuthStore.login()">
+									<ion-icon slot="start" :icon="logInOutline"></ion-icon>
+									{{ $t('markerEdit.buttons.login') }}
+								</ion-button>
+							</ion-item>
+						</ion-item-group>
+					</ion-list>
+				</div>
+			</div>
 		</ion-content>
 	</ion-page>
 </template>
@@ -225,6 +253,7 @@ import {
 	IonContent,
 	IonList,
 	IonListHeader,
+	IonItemGroup,
 	IonItem,
 	IonLabel,
 	IonSegment,
