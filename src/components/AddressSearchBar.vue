@@ -13,7 +13,7 @@
 			>
 				<ion-icon :icon="informationCircle" class="search-icon-btn"></ion-icon>
 			</button>
-			<!-- ios26-disabled: the row itself carries the pill/glass style, so the
+			<!-- ios-theme-disabled: the row itself carries the pill/glass style, so the
 			     iOS 26 theme must not draw its own inner glass pill on the input -->
 			<ion-searchbar
 				:value="searchQuery"
@@ -25,7 +25,7 @@
 				@ionClear="onSearchClear"
 				@ionFocus="onSearchFocus"
 				@ionBlur="onSearchBlur"
-				class="search-bar ios26-disabled"
+				class="search-bar ios-theme-disabled"
 				:class="{ 'search-bar-mobile': isMobile }"
 			></ion-searchbar>
 			<!-- Loading indicator inside the bar area -->
@@ -240,16 +240,7 @@ function onSelectResult(feature: PhotonFeature) {
 	}
 }
 
-/* ios mode: the pill is liquid glass (same recipe as the ios26 theme's
-   glass-background mixin, driven by its --ios26-* variables) */
-html[mode='ios'] .search-bar-row {
-	background: rgba(var(--ios26-glass-background-rgb), 0.72);
-	backdrop-filter: blur(2px) saturate(360%);
-	box-shadow:
-		inset 0 0 8px 0 rgba(var(--ios26-glass-box-shadow-color-rgb), 0.2),
-		0 0 10px 0 rgba(var(--ios26-glass-box-shadow-color-rgb), 0.82);
-	border: 0.5px solid rgba(var(--ios26-glass-border-color-rgb), 0.8);
-}
+/* ios mode glass for the bar, results and hint: src/theme/ios26-fixes.scss */
 
 .search-bar-row.has-attached-panel {
 	border-radius: 24px 24px 0 0;
@@ -329,18 +320,6 @@ html[mode='ios'] .search-bar-row {
 	overflow: hidden;
 	max-height: 260px;
 	overflow-y: auto;
-	border-top: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-/* ios mode: results continue the bar's liquid glass */
-html[mode='ios'] .search-results,
-html[mode='ios'] .search-offline-hint {
-	background: rgba(var(--ios26-glass-background-rgb), 0.72);
-	backdrop-filter: blur(2px) saturate(360%);
-	box-shadow:
-		inset 0 0 8px 0 rgba(var(--ios26-glass-box-shadow-color-rgb), 0.2),
-		0 0 10px 0 rgba(var(--ios26-glass-box-shadow-color-rgb), 0.82);
-	border: 0.5px solid rgba(var(--ios26-glass-border-color-rgb), 0.8);
 	border-top: 1px solid rgba(0, 0, 0, 0.08);
 }
 

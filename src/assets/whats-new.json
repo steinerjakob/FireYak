@@ -12,8 +12,18 @@
 		},
 		{
 			"type": "fix",
-			"en": "On iPhone, the buttons at the top of a water source no longer cover the end of its title.",
-			"de": "Am iPhone verdecken die Schaltflächen oben bei einer Wasserentnahmestelle nicht mehr das Ende des Titels."
+			"en": "On iPhone and iPad, buttons, panels and the search bar now follow the current iOS design, and buttons no longer cover the title of a water source.",
+			"de": "Auf iPhone und iPad folgen Schaltflächen, Fenster und Suchleiste jetzt dem aktuellen iOS-Design, und Schaltflächen verdecken den Titel einer Wasserentnahmestelle nicht mehr."
+		},
+		{
+			"type": "fix",
+			"en": "Help texts below input fields are readable in dark mode on Android.",
+			"de": "Hilfetexte unter Eingabefeldern sind unter Android im dunklen Design wieder lesbar."
+		},
+		{
+			"type": "fix",
+			"en": "The zoom buttons no longer overlap the add button on small screens.",
+			"de": "Die Zoom-Schaltflächen überdecken auf kleinen Bildschirmen nicht mehr die Schaltfläche zum Hinzufügen."
 		}
 	],
 	"releases": [

@@ -99,20 +99,18 @@ const shareMarker = async () => {
 </script>
 
 <template>
-	<!-- ios26-disabled: keep a plain sheet toolbar; the iOS 26 floating
-	     button pills are page-header chrome and look broken inside sheets -->
-	<ion-header class="ion-no-border ios26-disabled">
-		<ion-toolbar class="ios26-disabled">
+	<ion-header class="ion-no-border">
+		<ion-toolbar>
 			<ion-title>{{ getTitle() }}</ion-title>
-			<ion-buttons class="ios26-disabled glass-pill" slot="end">
+			<ion-buttons slot="end">
 				<ion-button v-if="editAllowed" @click="startEdit" :title="t('markerEdit.title.edit')">
-					<ion-icon :icon="createOutline" />
+					<ion-icon slot="icon-only" :icon="createOutline" />
 				</ion-button>
 				<ion-button @click="shareMarker" :title="t('markerInfo.share.title')">
-					<ion-icon :icon="shareSocial" />
+					<ion-icon slot="icon-only" :icon="shareSocial" />
 				</ion-button>
 				<ion-button @click="openNavigation" :title="t('markerInfo.navigation.title')">
-					<ion-icon :icon="navigate" />
+					<ion-icon slot="icon-only" :icon="navigate" />
 				</ion-button>
 			</ion-buttons>
 		</ion-toolbar>
@@ -139,5 +137,12 @@ ion-header {
 	.md {
 		--border-radius: 28px;
 	}
+}
+
+/* ios mode centers titles, but three separate round buttons reach past the
+   middle of a phone-wide sheet. Start-align it and reserve their width. */
+:root[mode='ios'] ion-title {
+	text-align: start;
+	padding-inline: 20px 176px;
 }
 </style>

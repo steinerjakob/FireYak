@@ -29,11 +29,9 @@ const closePanel = () => {
 </script>
 
 <template>
-	<!-- ios26-disabled: keep a plain sheet toolbar; the iOS 26 floating
-	     button pills are page-header chrome and look broken inside sheets -->
-	<ion-header class="ion-no-border ios26-disabled">
-		<ion-toolbar class="ios26-disabled">
-			<ion-buttons class="ios26-disabled glass-pill" slot="start">
+	<ion-header class="ion-no-border">
+		<ion-toolbar>
+			<ion-buttons slot="start">
 				<!-- Pond areas are never deleted: the button only removes the
 				     fire-pond information and keeps the water body. -->
 				<ion-button
@@ -46,7 +44,10 @@ const closePanel = () => {
 							: t('markerEdit.deleteDialog.title')
 					"
 				>
-					<ion-icon :icon="markerEditStore.isArea ? removeCircleOutline : trashOutline" />
+					<ion-icon
+						slot="icon-only"
+						:icon="markerEditStore.isArea ? removeCircleOutline : trashOutline"
+					/>
 				</ion-button>
 			</ion-buttons>
 
@@ -54,9 +55,9 @@ const closePanel = () => {
 				{{ t(titleKey) }}
 			</ion-title>
 
-			<ion-buttons class="ios26-disabled glass-pill" slot="end">
+			<ion-buttons slot="end">
 				<ion-button @click="closePanel">
-					<ion-icon :icon="close" />
+					<ion-icon slot="icon-only" :icon="close" />
 				</ion-button>
 			</ion-buttons>
 		</ion-toolbar>

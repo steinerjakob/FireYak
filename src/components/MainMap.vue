@@ -32,7 +32,7 @@
 				color="light"
 				size="small"
 				@click="openLayerSelector($event)"
-				:title="$t('about.openInfo')"
+				:title="$t('map.layers.openSelector')"
 			>
 				<ion-icon :icon="layers"></ion-icon>
 			</ion-fab-button>
@@ -2326,7 +2326,9 @@ ion-fab {
 .zoom-fab {
 	/* Move the FAB up to not overlap with the bottom FABs if the screen is small */
 	transform: translateY(-50%);
-	top: 50%;
+	/* Centered, but on short screens moved up to stay clear of the three
+	   stacked FABs at the bottom right */
+	top: min(50%, calc(100% - var(--ion-safe-area-bottom, 0px) - 310px));
 	right: 0;
 	/* Reset margins for center-positioned FAB */
 	margin-top: 0;
@@ -2335,11 +2337,11 @@ ion-fab {
 
 .location-fab {
 	/* Position above the other bottom FAB (56px FAB height + 16px spacing) */
-	margin-bottom: calc(var(--ion-safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 56px + 46px);
+	margin-bottom: calc(var(--ion-safe-area-bottom, env(safe-area-inset-bottom, 0px)) + 30px + 72px);
 }
 
 .add-hydrant-fab {
-	margin-bottom: calc(var(--ion-safe-area-bottom, 0) + (56px + 30px) * 2);
+	margin-bottom: calc(var(--ion-safe-area-bottom, 0px) + 30px + 72px * 2);
 }
 
 .layers-fab {

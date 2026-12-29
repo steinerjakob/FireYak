@@ -19,30 +19,28 @@ const closeSupplyPipe = () => {
 </script>
 
 <template>
-	<!-- ios26-disabled: keep a plain sheet toolbar; the iOS 26 floating
-	     button pills are page-header chrome and look broken inside sheets -->
-	<ion-header class="ion-no-border ios26-disabled">
-		<ion-toolbar class="ios26-disabled">
-			<ion-buttons class="ios26-disabled glass-pill" slot="start">
+	<ion-header class="ion-no-border">
+		<ion-toolbar>
+			<ion-buttons slot="start">
 				<ion-button
-					v-show="pumpCalculation.calculationResult.value"
+					v-if="pumpCalculation.calculationResult.value"
+					key="reset"
 					@click="pumpCalculation.calculationResult.value = null"
 					:title="t('pumpCalculation.buttons.reset')"
 				>
-					<ion-icon :icon="arrowBack" />
+					<ion-icon slot="icon-only" :icon="arrowBack" />
+				</ion-button>
+				<ion-button
+					v-else
+					key="close"
+					@click="closeSupplyPipe"
+					:title="t('pumpCalculation.buttons.close')"
+				>
+					<ion-icon slot="icon-only" :icon="close" />
 				</ion-button>
 			</ion-buttons>
 
 			<ion-title>{{ getTitle() }}</ion-title>
-			<ion-buttons
-				class="ios26-disabled glass-pill"
-				slot="start"
-				v-show="!pumpCalculation.calculationResult.value"
-			>
-				<ion-button @click="closeSupplyPipe" :title="t('pumpCalculation.buttons.close')">
-					<ion-icon :icon="close" />
-				</ion-button>
-			</ion-buttons>
 		</ion-toolbar>
 	</ion-header>
 </template>

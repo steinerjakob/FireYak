@@ -105,28 +105,7 @@ const groupedEntries = (release: WhatsNewRelease) => {
 	--background: var(--md-sys-surface-container);
 }
 
-/* ios mode: the ios26 theme only glasses sheet modals and popovers, so this
-   centered card modal applies the same liquid-glass recipe itself (popover
-   variant, driven by the theme's --ios26-* variables, like AddressSearchBar) */
-html[mode='ios'] .whats-new-modal {
-	--background: transparent;
-	--box-shadow: none;
-	--backdrop-opacity: 0.2;
-}
-
-html[mode='ios'] .whats-new-modal::part(content) {
-	/* frosted variant (matches the popover override in theme/ios26-fixes.css):
-	   stock glass alpha, but stronger blur than the theme's 2px for readability */
-	background: rgba(var(--ios26-glass-background-rgb), 0.72);
-	backdrop-filter: blur(4px) saturate(220%);
-	box-shadow:
-		inset 0 0 8px 0 rgba(var(--ios26-glass-box-shadow-color-rgb), 0.2),
-		0 0 10px 0 rgba(var(--ios26-glass-box-shadow-color-rgb), 0.82);
-	border-top: 0.5px solid rgba(var(--ios26-glass-border-color-rgb), 1);
-	border-right: 0.5px solid rgba(var(--ios26-glass-border-color-rgb), 0.8);
-	border-bottom: 0.5px solid rgba(var(--ios26-glass-border-color-rgb), 1);
-	border-left: 0.5px solid rgba(var(--ios26-glass-border-color-rgb), 0.6);
-}
+/* ios mode glass: src/theme/ios26-fixes.scss */
 
 /* keep the container transparent so the modal surface (glass on ios, MD3
    surface-container on md) shows through */
@@ -169,7 +148,8 @@ html[mode='ios'] .whats-new-modal::part(content) {
 	border-top: 1px solid var(--md-sys-outline-variant);
 }
 
-.release-heading {
+/* .whats-new-content: outranks the global MD3 h3/h4 styles */
+.whats-new-content .release-heading {
 	margin: 0 0 8px;
 	font-size: 13px;
 	font-weight: 600;
@@ -184,7 +164,7 @@ html[mode='ios'] .whats-new-modal::part(content) {
 	margin-top: 0;
 }
 
-.group-label {
+.whats-new-content .group-label {
 	display: flex;
 	align-items: center;
 	gap: 8px;
