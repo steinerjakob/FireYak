@@ -1,6 +1,26 @@
 # Changelog
 
 All notable changes to FireYak.
+## [2.22.0] - 2026-12-30
+
+### Features
+
+- *(settings)* Group settings into rounded lists and use wide screens (#140)
+
+### Bug Fixes
+
+- *(search)* Show the search bar and its results as one surface (#143)
+- *(ios)* Make the map layer popup readable and drop its arrow (#142)
+- *(markers)* Show and save water volumes with their real unit (#139)
+
+### Performance
+
+- *(map)* Show markers sooner on startup and upgrade MapLibre to 6 (#136)
+
+### Chore
+
+- *(ci)* Update the GitHub Actions (#141)
+- *(deps)* Bump all dependencies and fix vulnerabilities (#137)
 ## [2.21.0] - 2026-11-27
 
 ### Features
