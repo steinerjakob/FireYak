@@ -5,6 +5,7 @@ import { VitePWA, VitePWAOptions } from 'vite-plugin-pwa';
 
 // Utilities
 import { defineConfig } from 'vite';
+import type { Declaration } from 'postcss';
 import { fileURLToPath, URL } from 'node:url';
 
 // Check if building for native platforms (Android/iOS)
@@ -221,8 +222,28 @@ const pwaOptions: Partial<VitePWAOptions> = {
 	}
 };
 
+/**
+ * Lightning CSS (Vite's minifier) drops `backdrop-filter` when
+ * `-webkit-backdrop-filter` follows it, which is how the iOS theme writes its
+ * glass surfaces. Chromium and Firefox then show no blur. With only the standard
+ * property in the source, Lightning CSS adds the prefixed one itself.
+ */
+const keepStandardBackdropFilter = {
+	postcssPlugin: 'keep-standard-backdrop-filter',
+	Declaration: {
+		'-webkit-backdrop-filter': (decl: Declaration) => {
+			if (decl.parent?.some((node) => node.type === 'decl' && node.prop === 'backdrop-filter')) {
+				decl.remove();
+			}
+		}
+	}
+};
+
 // https://vitejs.dev/config/
 export default defineConfig({
+	css: {
+		postcss: { plugins: [keepStandardBackdropFilter] }
+	},
 	plugins: [
 		vue(),
 
