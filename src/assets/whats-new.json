@@ -32,8 +32,8 @@
 		},
 		{
 			"type": "fix",
-			"en": "The address search and its results now look like one connected bar.",
-			"de": "Die Adresssuche und ihre Ergebnisse bilden jetzt eine zusammenhängende Leiste."
+			"en": "The address search and its results form one bar, which no longer covers the info button in landscape.",
+			"de": "Adresssuche und Ergebnisse bilden eine Leiste, die im Querformat die Info-Schaltfläche nicht mehr verdeckt."
 		}
 	],
 	"releases": [

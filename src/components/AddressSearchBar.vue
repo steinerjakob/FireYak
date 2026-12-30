@@ -1,5 +1,5 @@
 <template>
-	<div class="search-container">
+	<div class="search-container" :class="{ 'beside-buttons': !isMobile }">
 		<!-- One surface that grows with its content, so the bar and whatever opens
 		     below it never read as separate pieces -->
 		<div class="search-surface">
@@ -202,14 +202,21 @@ function onSelectResult(feature: PhotonFeature) {
 .search-container {
 	position: absolute;
 	top: 10px;
-	left: 50%;
-	transform: translateX(-50%);
+	left: 0;
+	right: 0;
 	/* Above the desktop side panels (1002) so the results dropdown overlaps them */
 	z-index: 1003;
-	width: 100%;
-	max-width: 656px;
-	padding: calc(var(--ion-safe-area-top, env(safe-area-inset-top, 0px)) + 8px) 16px 0 16px;
+	--side-space: 16px;
+	padding: calc(var(--ion-safe-area-top, env(safe-area-inset-top, 0px)) + 8px)
+		calc(var(--ion-safe-area-right, 0px) + var(--side-space)) 0
+		calc(var(--ion-safe-area-left, 0px) + var(--side-space));
 	pointer-events: none;
+}
+
+/* Wide layout: the info and settings buttons sit left and right of the bar.
+   Their far edge is at most 66px from the safe area; leave a gap. */
+.search-container.beside-buttons {
+	--side-space: 74px;
 }
 
 .search-container > * {
@@ -218,6 +225,8 @@ function onSelectResult(feature: PhotonFeature) {
 
 /* ios mode glass: src/theme/ios26-fixes.scss */
 .search-surface {
+	max-width: 624px;
+	margin: 0 auto;
 	background: var(--md-sys-surface-container-lowest);
 	color: var(--md-sys-on-surface);
 	/* Closed: a pill around the whole bar (buttons + input), MD3 search bar
