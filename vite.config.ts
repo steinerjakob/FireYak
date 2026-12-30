@@ -225,16 +225,18 @@ const pwaOptions: Partial<VitePWAOptions> = {
 /**
  * Lightning CSS (Vite's minifier) drops `backdrop-filter` when
  * `-webkit-backdrop-filter` follows it, which is how the iOS theme writes its
- * glass surfaces. Chromium and Firefox then show no blur. With only the standard
- * property in the source, Lightning CSS adds the prefixed one itself.
+ * popovers. Chromium and Firefox then show no blur. With the prefixed property
+ * first, both survive.
  */
 const keepStandardBackdropFilter = {
 	postcssPlugin: 'keep-standard-backdrop-filter',
 	Declaration: {
-		'-webkit-backdrop-filter': (decl: Declaration) => {
-			if (decl.parent?.some((node) => node.type === 'decl' && node.prop === 'backdrop-filter')) {
-				decl.remove();
+		'-webkit-backdrop-filter': (prefixed: Declaration) => {
+			let node = prefixed.prev();
+			while (node && !(node.type === 'decl' && node.prop === 'backdrop-filter')) {
+				node = node.prev();
 			}
+			node?.before(prefixed);
 		}
 	}
 };
