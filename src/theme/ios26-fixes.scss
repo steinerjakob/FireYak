@@ -57,8 +57,9 @@
 	--padding-start: 16px !important;
 }
 
-/* Address search: same glass as the theme's fabs and search bars. */
-:root[mode='ios'] :is(.search-bar-row, .search-results, .search-offline-hint) {
+/* Address search: same glass as the theme's fabs and search bars, once around
+   the bar and its open panel. */
+:root[mode='ios'] .search-surface {
 	background-color: rgb(
 		var(--ios-theme-glass-background-rgb, var(--ios26-glass-background-rgb)),
 		0.72
@@ -69,7 +70,7 @@
 	@include glass.light-shadow;
 }
 
-:root[mode='ios'].ion-palette-dark :is(.search-bar-row, .search-results, .search-offline-hint) {
+:root[mode='ios'].ion-palette-dark .search-surface {
 	box-shadow: none;
 
 	@include glass.dark-fill;

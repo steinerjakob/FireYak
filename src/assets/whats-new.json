@@ -29,6 +29,11 @@
 			"type": "improvement",
 			"en": "Settings are clearly grouped and use the space on tablets and large screens.",
 			"de": "Die Einstellungen sind übersichtlich gruppiert und nutzen den Platz auf Tablets und großen Bildschirmen."
+		},
+		{
+			"type": "fix",
+			"en": "The address search and its results now look like one connected bar.",
+			"de": "Die Adresssuche und ihre Ergebnisse bilden jetzt eine zusammenhängende Leiste."
 		}
 	],
 	"releases": [
