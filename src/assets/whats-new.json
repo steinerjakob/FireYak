@@ -29,6 +29,11 @@
 			"type": "improvement",
 			"en": "Settings are clearly grouped and use the space on tablets and large screens.",
 			"de": "Die Einstellungen sind übersichtlich gruppiert und nutzen den Platz auf Tablets und großen Bildschirmen."
+		},
+		{
+			"type": "fix",
+			"en": "The address search and its results form one bar, which no longer covers the info button in landscape.",
+			"de": "Adresssuche und Ergebnisse bilden eine Leiste, die im Querformat die Info-Schaltfläche nicht mehr verdeckt."
 		}
 	],
 	"releases": [

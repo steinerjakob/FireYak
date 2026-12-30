@@ -1,85 +1,86 @@
 <template>
-	<div class="search-container">
-		<div
-			class="search-bar-row"
-			:class="{ 'has-attached-panel': hasAttachedPanel, mobile: isMobile }"
-		>
-			<!-- Info button - mobile only, integrated into search bar -->
-			<button
-				v-if="isMobile"
-				class="search-action-btn search-action-btn-start"
-				@click="emit('about-click')"
-				:title="$t('about.openInfo')"
-			>
-				<ion-icon :icon="informationCircle" class="search-icon-btn"></ion-icon>
-			</button>
-			<!-- ios-theme-disabled: the row itself carries the pill/glass style, so the
-			     iOS 26 theme must not draw its own inner glass pill on the input -->
-			<ion-searchbar
-				:value="searchQuery"
-				:placeholder="$t('addressSearch.placeholder')"
-				:disabled="!isOnline"
-				:debounce="0"
-				show-clear-button="always"
-				@ionInput="onSearchInput"
-				@ionClear="onSearchClear"
-				@ionFocus="onSearchFocus"
-				@ionBlur="onSearchBlur"
-				class="search-bar ios-theme-disabled"
-				:class="{ 'search-bar-mobile': isMobile }"
-			></ion-searchbar>
-			<!-- Loading indicator inside the bar area -->
-			<ion-spinner
-				v-if="searchLoading"
-				name="crescent"
-				color="primary"
-				class="search-spinner"
-			></ion-spinner>
-			<!-- Settings button - mobile only -->
-			<button
-				v-if="isMobile"
-				class="search-action-btn search-action-btn-end"
-				@click="emit('settings-click')"
-				:title="$t('settings.title')"
-			>
-				<ion-icon :icon="settingsIcon" class="search-icon-btn"></ion-icon>
-			</button>
-		</div>
-		<!-- Offline hint: address search needs a connection -->
-		<div v-if="!isOnline" ref="offlineHint" class="search-offline-hint">
-			<ion-icon :icon="cloudOfflineOutline"></ion-icon>
-			<span>{{ $t('addressSearch.offlineHint') }}</span>
-		</div>
-		<!-- Search Results -->
-		<div v-if="isOnline && showSearchResults && searchResults.length > 0" class="search-results">
-			<div
-				v-for="(feature, index) in searchResults"
-				:key="index"
-				class="search-result-item"
-				@click="onSelectResult(feature)"
-			>
-				<div class="result-name">{{ getFeatureName(feature) }}</div>
-				<div class="result-address">{{ formatAddress(feature) }}</div>
+	<div class="search-container" :class="{ 'beside-buttons': !isMobile }">
+		<!-- One surface that grows with its content, so the bar and whatever opens
+		     below it never read as separate pieces -->
+		<div class="search-surface">
+			<div class="search-bar-row" :class="{ mobile: isMobile }">
+				<!-- Info button - mobile only, integrated into search bar -->
+				<button
+					v-if="isMobile"
+					class="search-action-btn search-action-btn-start"
+					@click="emit('about-click')"
+					:title="$t('about.openInfo')"
+				>
+					<ion-icon :icon="informationCircle" class="search-icon-btn"></ion-icon>
+				</button>
+				<!-- ios-theme-disabled: the row itself carries the pill/glass style, so the
+				     iOS 26 theme must not draw its own inner glass pill on the input -->
+				<ion-searchbar
+					:value="searchQuery"
+					:placeholder="$t('addressSearch.placeholder')"
+					:disabled="!isOnline"
+					:debounce="0"
+					show-clear-button="always"
+					@ionInput="onSearchInput"
+					@ionClear="onSearchClear"
+					@ionFocus="onSearchFocus"
+					@ionBlur="onSearchBlur"
+					class="search-bar ios-theme-disabled"
+					:class="{ 'search-bar-mobile': isMobile }"
+				></ion-searchbar>
+				<!-- Loading indicator inside the bar area -->
+				<ion-spinner
+					v-if="searchLoading"
+					name="crescent"
+					color="primary"
+					class="search-spinner"
+				></ion-spinner>
+				<!-- Settings button - mobile only -->
+				<button
+					v-if="isMobile"
+					class="search-action-btn search-action-btn-end"
+					@click="emit('settings-click')"
+					:title="$t('settings.title')"
+				>
+					<ion-icon :icon="settingsIcon" class="search-icon-btn"></ion-icon>
+				</button>
 			</div>
-		</div>
-		<!-- No results message -->
-		<div
-			v-if="
-				isOnline &&
-				showSearchResults &&
-				searchResults.length === 0 &&
-				!searchLoading &&
-				searchQuery.length >= 2
-			"
-			class="search-results"
-		>
-			<div class="search-no-results">{{ $t('addressSearch.noResults') }}</div>
+			<!-- Offline hint: address search needs a connection -->
+			<div v-if="!isOnline" ref="offlineHint" class="search-offline-hint">
+				<ion-icon :icon="cloudOfflineOutline"></ion-icon>
+				<span>{{ $t('addressSearch.offlineHint') }}</span>
+			</div>
+			<!-- Search Results -->
+			<div v-if="isOnline && showSearchResults && searchResults.length > 0" class="search-results">
+				<div
+					v-for="(feature, index) in searchResults"
+					:key="index"
+					class="search-result-item"
+					@click="onSelectResult(feature)"
+				>
+					<div class="result-name">{{ getFeatureName(feature) }}</div>
+					<div class="result-address">{{ formatAddress(feature) }}</div>
+				</div>
+			</div>
+			<!-- No results message -->
+			<div
+				v-if="
+					isOnline &&
+					showSearchResults &&
+					searchResults.length === 0 &&
+					!searchLoading &&
+					searchQuery.length >= 2
+				"
+				class="search-results"
+			>
+				<div class="search-no-results">{{ $t('addressSearch.noResults') }}</div>
+			</div>
 		</div>
 	</div>
 </template>
 
 <script lang="ts" setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { onBeforeUnmount, ref, watch } from 'vue';
 import { IonIcon, IonSearchbar, IonSpinner } from '@ionic/vue';
 import { cloudOfflineOutline, informationCircle, settings as settingsIcon } from 'ionicons/icons';
 import { type PhotonFeature, usePhotonSearch } from '@/composable/photonSearch';
@@ -148,13 +149,6 @@ onBeforeUnmount(() => {
 	document.documentElement.style.removeProperty('--desktop-side-panel-top');
 });
 
-// Whichever panel is currently attached below the bar (results dropdown or
-// the offline hint) needs the bar's bottom corners flattened so the two
-// read as one continuous sheet instead of two stacked pills.
-const hasAttachedPanel = computed(
-	() => (showSearchResults.value && searchResults.value.length > 0) || !isOnline.value
-);
-
 const debouncedSearch = debounce((text: string) => {
 	if (!text || text.trim().length < 2) {
 		searchResults.value = [];
@@ -208,42 +202,51 @@ function onSelectResult(feature: PhotonFeature) {
 .search-container {
 	position: absolute;
 	top: 10px;
-	left: 50%;
-	transform: translateX(-50%);
+	left: 0;
+	right: 0;
 	/* Above the desktop side panels (1002) so the results dropdown overlaps them */
 	z-index: 1003;
-	width: 100%;
-	max-width: 656px;
-	padding: calc(var(--ion-safe-area-top, env(safe-area-inset-top, 0px)) + 8px) 16px 0 16px;
+	--side-space: 16px;
+	padding: calc(var(--ion-safe-area-top, env(safe-area-inset-top, 0px)) + 8px)
+		calc(var(--ion-safe-area-right, 0px) + var(--side-space)) 0
+		calc(var(--ion-safe-area-left, 0px) + var(--side-space));
 	pointer-events: none;
+}
+
+/* Wide layout: the info and settings buttons sit left and right of the bar.
+   Their far edge is at most 66px from the safe area; leave a gap. */
+.search-container.beside-buttons {
+	--side-space: 74px;
 }
 
 .search-container > * {
 	pointer-events: auto;
 }
 
+/* ios mode glass: src/theme/ios26-fixes.scss */
+.search-surface {
+	max-width: 624px;
+	margin: 0 auto;
+	background: var(--md-sys-surface-container-lowest);
+	color: var(--md-sys-on-surface);
+	/* Closed: a pill around the whole bar (buttons + input), MD3 search bar
+	   style. Open: the same corners around the bar and its panel. */
+	border-radius: 24px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+	overflow: hidden;
+}
+
 .search-bar-row {
 	display: flex;
 	align-items: center;
 	gap: 6px;
-	background: var(--md-sys-surface-container-lowest);
-	--background: var(--md-sys-surface-container-lowest);
 	--color: var(--md-sys-on-surface);
-	/* One pill around the whole bar (buttons + input), MD3 search bar style */
-	border-radius: 28px;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 	padding: 0 16px;
 	position: relative;
 
 	&.mobile {
 		padding: 0 4px !important;
 	}
-}
-
-/* ios mode glass for the bar, results and hint: src/theme/ios26-fixes.scss */
-
-.search-bar-row.has-attached-panel {
-	border-radius: 24px 24px 0 0;
 }
 
 .search-bar {
@@ -310,17 +313,9 @@ function onSelectResult(feature: PhotonFeature) {
 }
 
 .search-results {
-	/* Same surface as the bar so the open state reads as one element */
-	background: var(--md-sys-surface-container-lowest);
-	--background: var(--md-sys-surface-container-lowest);
-	--color: var(--md-sys-on-surface);
-	--box-shadow: var(--md-sys-level2);
-	border-radius: 0 0 24px 24px;
-	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-	overflow: hidden;
 	max-height: 260px;
 	overflow-y: auto;
-	border-top: 1px solid rgba(0, 0, 0, 0.08);
+	border-top: 1px solid color-mix(in srgb, currentcolor 12%, transparent);
 }
 
 .search-result-item {
@@ -336,7 +331,7 @@ function onSelectResult(feature: PhotonFeature) {
 }
 
 .search-result-item + .search-result-item {
-	border-top: 1px solid rgba(0, 0, 0, 0.06);
+	border-top: 1px solid color-mix(in srgb, currentcolor 12%, transparent);
 }
 
 .result-name {
@@ -361,15 +356,9 @@ function onSelectResult(feature: PhotonFeature) {
 	display: flex;
 	align-items: flex-start;
 	gap: 8px;
-	background: var(--md-sys-surface-container-lowest);
-	--background: var(--md-sys-surface-container-lowest);
-	/* Real color property — a --color custom prop has no effect on plain spans */
-	color: var(--md-sys-on-surface);
 	padding: 10px 16px;
 	font-size: 13px;
-	border-radius: 0 0 24px 24px;
-	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-	border-top: 1px solid rgba(0, 0, 0, 0.08);
+	border-top: 1px solid color-mix(in srgb, currentcolor 12%, transparent);
 }
 
 .search-offline-hint ion-icon {
