@@ -90,12 +90,15 @@ const hydrantSubtypes: Array<{ icon: string; labelKey: string }> = [
 <template>
 	<!-- Anchored dropdown, not a centered dialog: this is a quick layer/filter
 	     menu next to the FAB that triggered it, matching MD3 menu conventions
-	     and picking up the ios26 theme's native popover glass automatically -->
+	     and picking up the ios26 theme's native popover glass automatically.
+	     No arrow: the theme keeps it 48px away from the corners, so it can't
+	     reach the FAB at the screen edge and would point beside it. -->
 	<ion-popover
 		:is-open="isOpen"
 		:event="event"
 		side="bottom"
 		alignment="start"
+		:arrow="false"
 		:dismiss-on-select="false"
 		@didDismiss="emit('update:isOpen', false)"
 		class="layer-selector-popover"
